@@ -2,12 +2,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#003366">
+    <meta name="apple-mobile-web-app-title" content="Tennis Tracker">
     <title>ATP Tour Stats</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23003366' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>🎾</text></svg>">
     <style>
         * {
             margin: 0;
@@ -1939,18 +1945,30 @@
         @media (max-width: 768px) {
             .header-content {
                 flex-direction: column;
-                gap: 15px;
+                gap: 10px;
                 text-align: center;
+                padding: 0 15px;
             }
 
             .nav {
                 flex-wrap: wrap;
                 justify-content: center;
+                gap: 5px;
+                width: 100%;
             }
 
             .nav button {
-                padding: 10px 16px;
-                font-size: 11px;
+                padding: 12px 14px;
+                font-size: 10px;
+                min-height: 44px;
+                flex: 1 1 auto;
+                min-width: 70px;
+            }
+
+            .nav button.create-btn {
+                margin-left: 0;
+                width: 100%;
+                margin-top: 5px;
             }
 
             .stats-row {
@@ -1958,8 +1976,12 @@
                 gap: 10px;
             }
 
+            .hero {
+                padding: 20px 15px;
+            }
+
             .hero h1 {
-                font-size: 28px;
+                font-size: 24px;
             }
 
             .stat-box {
@@ -1967,43 +1989,125 @@
             }
 
             .stat-box .value {
-                font-size: 28px;
+                font-size: 26px;
             }
 
             .stat-box .label {
-                font-size: 10px;
+                font-size: 9px;
             }
 
             .content-grid {
                 grid-template-columns: 1fr;
             }
 
+            .content-grid-three {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            /* Tarjetas de jugador móvil */
+            .cards-carousel {
+                gap: 15px;
+                padding: 15px 10px 30px;
+            }
+
+            .player-card-container {
+                min-width: 280px;
+                max-width: 280px;
+            }
+
+            .card-header {
+                min-height: 240px;
+                padding: 12px;
+            }
+
+            .player-avatar {
+                width: 110px;
+                height: 110px;
+                font-size: 42px;
+            }
+
+            .rating-number {
+                font-size: 36px;
+            }
+
+            .player-details h1 {
+                font-size: 16px;
+            }
+
+            .card-body {
+                padding: 10px;
+            }
+
+            .stats-grid {
+                gap: 5px;
+            }
+
+            .stat-box-mini {
+                padding: 5px 3px;
+            }
+
+            .stat-value-mini {
+                font-size: 18px;
+            }
+
+            .stat-label-mini {
+                font-size: 7px;
+            }
+
+            .clutch-zone {
+                padding: 8px;
+            }
+
+            .clutch-stat-value {
+                font-size: 16px;
+            }
+
+            /* Calendario móvil */
             .calendar {
                 gap: 4px;
+                padding: 10px;
+            }
+
+            .calendar-controls {
+                flex-direction: column;
+                gap: 10px;
                 padding: 15px;
             }
 
+            .calendar-controls button {
+                min-height: 44px;
+                width: 100%;
+            }
+
+            .calendar-controls span {
+                font-size: 16px;
+                order: -1;
+            }
+
             .calendar-day {
-                height: 50px;
+                height: 44px;
                 font-size: 12px;
+                border-radius: 4px;
             }
 
             .calendar-day.has-match {
-                font-size: 14px;
+                font-size: 13px;
             }
 
             .day-name {
-                font-size: 10px;
-                padding: 8px 0;
+                font-size: 9px;
+                padding: 6px 0;
             }
 
+            /* Partidos móvil */
             .match-item {
                 flex-direction: column;
                 min-height: auto;
             }
 
             .match-player {
-                padding: 20px;
+                padding: 15px;
                 align-items: center !important;
                 text-align: center !important;
             }
@@ -2018,7 +2122,7 @@
                 border-top: 1px solid rgba(255,255,255,0.1);
                 border-bottom: 1px solid rgba(255,255,255,0.1);
                 min-width: 100%;
-                padding: 20px;
+                padding: 15px;
             }
 
             .match-result-number {
@@ -2032,12 +2136,40 @@
                 justify-content: center;
             }
 
+            .btn-h2h {
+                min-height: 44px;
+                padding: 10px 16px;
+            }
+
+            /* Formularios móvil */
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 14px 16px;
+                font-size: 16px;
+                min-height: 48px;
+            }
+
+            .btn {
+                min-height: 48px;
+                padding: 14px 24px;
+                font-size: 14px;
+            }
+
+            .btn-primary {
+                width: 100%;
+                padding: 16px;
+            }
+
             .section-header h2 {
-                font-size: 18px;
+                font-size: 16px;
             }
 
             .container {
-                padding: 15px;
+                padding: 12px;
             }
 
             #calendario .container,
@@ -2046,49 +2178,235 @@
             #dashboard .container {
                 min-height: auto;
             }
-        }
 
-        @media (max-width: 480px) {
-            .logo {
-                font-size: 18px;
+            /* Modal móvil */
+            .modal-content {
+                padding: 20px;
+                width: 95%;
+                max-height: 90vh;
+                overflow-y: auto;
             }
 
-            .subtitle {
-                font-size: 9px;
-            }
-
-            .hero h1 {
+            .close-modal {
+                width: 44px;
+                height: 44px;
                 font-size: 24px;
             }
 
+            /* Cards de stats */
+            .card {
+                padding: 15px;
+            }
+
+            .card h3 {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 0;
+            }
+
+            .logo {
+                font-size: 16px;
+            }
+
+            .subtitle {
+                font-size: 8px;
+            }
+
+            .nav button {
+                padding: 10px 10px;
+                font-size: 9px;
+                min-width: 60px;
+            }
+
+            .hero h1 {
+                font-size: 20px;
+            }
+
             .hero {
-                padding: 20px 15px;
+                padding: 15px 10px;
+            }
+
+            .hero .rank-info {
+                font-size: 12px;
             }
 
             .stats-row {
                 grid-template-columns: 1fr 1fr;
-                gap: 8px;
+                gap: 6px;
             }
 
-            .calendar-controls {
-                padding: 15px;
+            .stat-box {
+                padding: 12px 8px;
             }
 
-            .calendar-controls span {
+            .stat-box .value {
+                font-size: 22px;
+            }
+
+            .stat-box .label {
+                font-size: 8px;
+            }
+
+            /* Tarjetas más pequeñas */
+            .player-card-container {
+                min-width: 260px;
+                max-width: 260px;
+            }
+
+            .card-header {
+                min-height: 220px;
+                padding: 10px;
+            }
+
+            .player-avatar {
+                width: 90px;
+                height: 90px;
+                font-size: 36px;
+            }
+
+            .rating-number {
+                font-size: 32px;
+            }
+
+            .card-year-badge {
+                font-size: 12px;
+                padding: 5px 10px;
+            }
+
+            .player-details h1 {
                 font-size: 14px;
             }
 
-            .calendar-controls button {
-                padding: 8px 12px;
+            .player-details .player-position {
+                font-size: 10px;
+            }
+
+            .meta-badge {
+                font-size: 8px;
+                padding: 2px 6px;
+            }
+
+            .stat-value-mini {
+                font-size: 16px;
+            }
+
+            .stat-label-mini {
+                font-size: 6px;
+            }
+
+            .clutch-stat-value {
+                font-size: 14px;
+            }
+
+            .clutch-stat-label {
+                font-size: 7px;
+            }
+
+            /* Calendario compacto */
+            .calendar-day {
+                height: 40px;
                 font-size: 11px;
+            }
+
+            .day-name {
+                font-size: 8px;
+                padding: 5px 0;
+            }
+
+            /* Partidos compactos */
+            .match-player {
+                padding: 12px;
             }
 
             .match-player-name {
                 font-size: 16px;
             }
 
+            .match-player-label {
+                font-size: 9px;
+            }
+
+            .match-center {
+                padding: 12px;
+            }
+
             .match-result-number {
                 font-size: 28px;
+            }
+
+            .match-sets-display {
+                font-size: 12px;
+            }
+
+            /* Formularios compactos */
+            .form-group label {
+                font-size: 12px;
+            }
+
+            .section-header h2 {
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            /* Stats mini cards */
+            .stats-mini-card {
+                padding: 15px;
+            }
+
+            .mini-value {
+                font-size: 28px;
+            }
+
+            .mini-label {
+                font-size: 11px;
+            }
+
+            /* Recent form */
+            .form-indicator {
+                width: 28px;
+                height: 28px;
+                font-size: 10px;
+            }
+        }
+
+        /* Mejoras táctiles generales */
+        @media (pointer: coarse) {
+            /* Aumentar áreas táctiles */
+            .nav button,
+            .btn,
+            .calendar-day,
+            .btn-h2h {
+                min-height: 44px;
+            }
+
+            /* Hacer scroll más suave */
+            .cards-carousel {
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            /* Desactivar hover en touch */
+            .match-actions-h2h {
+                opacity: 1;
+                position: static;
+                margin-top: 10px;
+                justify-content: center;
+            }
+
+            /* Mejorar tap targets */
+            .calendar-day {
+                touch-action: manipulation;
+            }
+
+            .player-card-container {
+                touch-action: pan-x pinch-zoom;
             }
         }
     </style>
@@ -3906,9 +4224,12 @@
             let isDown = false;
             let startX;
             let scrollLeft;
+            let hasMoved = false;
             
+            // Mouse events
             carousel.addEventListener('mousedown', (e) => {
                 isDown = true;
+                hasMoved = false;
                 carousel.style.cursor = 'grabbing';
                 startX = e.pageX - carousel.offsetLeft;
                 scrollLeft = carousel.scrollLeft;
@@ -3927,10 +4248,35 @@
             carousel.addEventListener('mousemove', (e) => {
                 if (!isDown) return;
                 e.preventDefault();
+                hasMoved = true;
                 const x = e.pageX - carousel.offsetLeft;
                 const walk = (x - startX) * 2;
                 carousel.scrollLeft = scrollLeft - walk;
             });
+
+            // Touch events para móvil
+            let touchStartX = 0;
+            let touchScrollLeft = 0;
+            
+            carousel.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].pageX - carousel.offsetLeft;
+                touchScrollLeft = carousel.scrollLeft;
+                hasMoved = false;
+            }, { passive: true });
+            
+            carousel.addEventListener('touchmove', (e) => {
+                const x = e.touches[0].pageX - carousel.offsetLeft;
+                const walk = (x - touchStartX) * 1.5;
+                carousel.scrollLeft = touchScrollLeft - walk;
+                if (Math.abs(walk) > 10) hasMoved = true;
+            }, { passive: true });
+            
+            // Prevenir click en tarjeta si se estaba arrastrando
+            carousel.addEventListener('click', (e) => {
+                if (hasMoved) {
+                    e.stopPropagation();
+                }
+            }, true);
         }
         
         function calculatePlayerRatingForMatches(winRate, completedMatches) {
