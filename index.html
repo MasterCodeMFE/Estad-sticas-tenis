@@ -1,0 +1,4656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATP Tour Stats</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: #003366;
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #00a8e1;
+            font-weight: 300;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: #b3d9ff;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0;
+        }
+
+        .nav button {
+            padding: 12px 28px;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav button:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav button.active {
+            border-bottom-color: #00a8e1;
+        }
+
+        .nav button.create-btn {
+            background: #00a8e1;
+            margin-left: 10px;
+            border-radius: 4px;
+        }
+
+        .nav button.create-btn:hover {
+            background: #0095cc;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            padding: 35px 30px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .hero .rank-info {
+            font-size: 14px;
+            color: #b3d9ff;
+            margin-bottom: 20px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            padding: 25px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.25);
+            transition: all 0.3s;
+        }
+
+        .stat-box:hover {
+            background: rgba(255,255,255,0.18);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .stat-box .value {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-box .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b3d9ff;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 30px;
+        }
+
+        #dashboard .container {
+            padding-bottom: 40px;
+        }
+
+        #calendario .container,
+        #partidos .container,
+        #crear .container {
+            min-height: calc(100vh - 120px);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e5e5;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            color: #003366;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-header h2 span {
+            color: #00a8e1;
+        }
+
+        .sync-badge {
+            background: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sync-badge::before {
+            content: '●';
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .animate-in {
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .content-grid-three {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,51,102,0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #003366 0%, #00a8e1 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 40px rgba(0,51,102,0.15);
+            transform: translateY(-4px);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card h3 {
+            color: #003366;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            letter-spacing: 1.2px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #f5f7fa;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-mini-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 16px;
+            padding: 28px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .stats-mini-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #00a8e1 0%, #003366 100%);
+            border-radius: 16px 0 0 16px;
+            transition: width 0.3s ease;
+        }
+
+        .stats-mini-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(0,168,225,0.15);
+            border-color: rgba(0,168,225,0.1);
+        }
+
+        .stats-mini-card:hover::before {
+            width: 6px;
+        }
+
+        .stats-mini-card .mini-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #003366;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stats-mini-card .mini-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+
+        .stats-mini-card .mini-change {
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .stats-mini-card .mini-change.positive {
+            color: #4caf50;
+        }
+
+        .stats-mini-card .mini-change.negative {
+            color: #f44336;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e5e5;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00a8e1 0%, #4caf50 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .streak-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff9800 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(255,107,107,0.3);
+        }
+
+        .streak-badge.winning {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+        }
+
+        .streak-badge::before {
+            content: '🔥';
+            font-size: 14px;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            background: #4caf50;
+            color: white;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .live-indicator::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .stat-comparison {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(0,51,102,0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-comparison::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            background: linear-gradient(90deg, rgba(0,168,225,0.1) 0%, transparent 100%);
+            transition: width 0.3s ease;
+        }
+
+        .stat-comparison:hover {
+            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+            transform: translateX(4px);
+            border-color: rgba(0,168,225,0.2);
+            box-shadow: 0 4px 12px rgba(0,168,225,0.08);
+        }
+
+        .stat-comparison:hover::before {
+            width: 4px;
+        }
+
+        .stat-comp-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-comp-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #003366;
+            position: relative;
+            z-index: 1;
+        }
+
+        .recent-form {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-badge:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .form-badge.win {
+            background: #4caf50;
+        }
+
+        .form-badge.loss {
+            background: #f44336;
+        }
+
+        /* Estilos ATP - Estadisticas profesionales */
+        .stats-section-title {
+            font-size: 13px;
+            color: #003366;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 30px 0 20px 0;
+            padding-left: 15px;
+            border-left: 4px solid #00a8e1;
+        }
+
+        .stat-leaderboard {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .leaderboard-header {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            padding: 20px 25px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .leaderboard-item {
+            display: grid;
+            grid-template-columns: 80px 1fr 120px;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-item:hover {
+            background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%);
+        }
+
+        .leaderboard-rank {
+            font-size: 24px;
+            font-weight: 800;
+            color: #003366;
+        }
+
+        .leaderboard-label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .leaderboard-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #00a8e1;
+            text-align: right;
+        }
+
+        .stat-bar-container {
+            margin: 25px 0;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-bar-container:last-child {
+            border-bottom: none;
+        }
+
+        .stat-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-bar-label {
+            font-size: 13px;
+            color: #003366;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-bar-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #003366;
+        }
+
+        .stat-bar-wrapper {
+            width: 100%;
+            height: 12px;
+            background: #e8eef5;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #003366 0%, #00a8e1 100%);
+            border-radius: 6px;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .stat-bar-fill.success {
+            background: linear-gradient(90deg, #2e7d32 0%, #4caf50 100%);
+        }
+
+        .stat-bar-fill.warning {
+            background: linear-gradient(90deg, #f57c00 0%, #ff9800 100%);
+        }
+
+        .stat-bar-fill.danger {
+            background: linear-gradient(90deg, #c62828 0%, #f44336 100%);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2px;
+            background: #e8eef5;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .stat-grid-item {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-grid-item:hover {
+            background: #f8f9fa;
+            transform: scale(1.02);
+        }
+
+        .stat-grid-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #003366;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stat-grid-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-highlight-box {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            border-radius: 16px;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 4px 20px rgba(0,51,102,0.3);
+        }
+
+        .stat-highlight-value {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .stat-highlight-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .stat-vs-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            padding: 25px;
+            background: white;
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+
+        .stat-vs-item {
+            text-align: center;
+        }
+
+        .stat-vs-value {
+            font-size: 48px;
+            font-weight: 900;
+            color: #003366;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-vs-value.win {
+            color: #4caf50;
+        }
+
+        .stat-vs-value.loss {
+            color: #f44336;
+        }
+
+        .stat-vs-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-vs-separator {
+            font-size: 32px;
+            color: #ccc;
+            font-weight: 300;
+        }
+
+        /* Carrusel de cartas por año */
+        .cards-carousel {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            padding: 20px 10px 40px;
+            scroll-snap-type: x mandatory;
+            cursor: grab;
+            user-select: none;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .cards-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cards-carousel:active {
+            cursor: grabbing;
+        }
+
+        .cards-carousel-hint {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .cards-carousel-hint span {
+            background: rgba(0,51,102,0.1);
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        /* Estilos para carta de juego ATP Tour */
+        .player-card-container {
+            min-width: 320px;
+            max-width: 320px;
+            flex-shrink: 0;
+            perspective: 1500px;
+            cursor: pointer;
+            scroll-snap-align: center;
+        }
+
+        .card-flip-wrapper {
+            position: relative;
+            width: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-flip-wrapper.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #00a8e1 0%, #0091d5 50%, #00a8e1 100%);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.3) inset;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid rgba(255,255,255,0.3);
+            backface-visibility: hidden;
+            transform: translateZ(20px);
+        }
+
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.03) 10px,
+                rgba(255,255,255,0.03) 20px
+            );
+            pointer-events: none;
+        }
+
+        /* Parte trasera de la carta */
+        .card-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #003366 0%, #00468c 100%);
+            border-radius: 20px;
+            backface-visibility: hidden;
+            transform: rotateY(180deg) translateZ(20px);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.3) inset;
+            border: 3px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-back::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.02) 10px,
+                rgba(255,255,255,0.02) 20px
+            );
+            pointer-events: none;
+        }
+
+        .card-back-header {
+            background: rgba(0,0,0,0.2);
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 2px solid #00a8e1;
+        }
+
+        .card-back-header h2 {
+            color: white;
+            font-size: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .card-back-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .card-back-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .card-back-content::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+        }
+        
+        .card-back-content::-webkit-scrollbar-thumb {
+            background: rgba(0,168,225,0.5);
+            border-radius: 2px;
+        }
+        
+        .card-back-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,168,225,0.8);
+        }
+
+        .chart-section {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .chart-title {
+            color: #00a8e1;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-bar-row {
+            margin-bottom: 10px;
+        }
+
+        .stat-bar-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255,255,255,0.9);
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .stat-bar-bg {
+            height: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00a8e1, #00d4ff);
+            border-radius: 4px;
+            transition: width 1s ease;
+            box-shadow: 0 0 10px rgba(0,168,225,0.5);
+        }
+
+        .streak-display {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .streak-display span {
+            color: white;
+            font-size: 18px;
+            font-weight: 900;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .flip-indicator {
+            display: none;
+        }
+
+        .card-header {
+            padding: 15px;
+            position: relative;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-rating {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 3;
+        }
+
+        .rating-number {
+            font-size: 42px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+            line-height: 1;
+            margin-bottom: 3px;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .rating-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.95);
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-align: center;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .card-year-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffd700;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,215,0,0.4);
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .player-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            color: #003366;
+            font-weight: 900;
+            border: 3px solid rgba(255,255,255,0.5);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .player-details {
+            text-align: center;
+        }
+
+        .player-details h1 {
+            font-size: 18px;
+            color: white;
+            font-weight: 900;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+            line-height: 1.2;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .player-meta {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .meta-badge {
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(10px);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 9px;
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .stats-quick {
+            display: none;
+        }
+
+        .card-body {
+            padding: 12px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px 16px 0 0;
+            margin-top: -15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-section {
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            color: #003366;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .stat-box-mini {
+            background: white;
+            padding: 6px 4px;
+            border-radius: 6px;
+            border: 1.5px solid #e8eef5;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .stat-box-mini:hover {
+            transform: scale(1.05);
+            border-color: #00a8e1;
+            box-shadow: 0 2px 8px rgba(0,168,225,0.2);
+        }
+
+        .stat-label-mini {
+            font-size: 8px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+            font-weight: 900;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .stat-value-mini {
+            font-size: 20px;
+            font-weight: 900;
+            color: #003366;
+            line-height: 1;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .stat-value-mini.high {
+            color: #4caf50;
+        }
+
+        .stat-value-mini.low {
+            color: #f44336;
+        }
+
+        .progress-bar-mini {
+            display: none;
+        }
+
+        .clutch-zone {
+            background: linear-gradient(135deg, #003366 0%, #00468c 100%);
+            padding: 10px;
+            border-radius: 10px;
+            margin: 8px 0;
+            box-shadow: 0 3px 12px rgba(0,51,102,0.3);
+        }
+
+        .clutch-title {
+            font-size: 10px;
+            color: #ffd700;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-align: center;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .clutch-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .clutch-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .clutch-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.15);
+            text-align: center;
+        }
+
+        .clutch-stat-label {
+            font-size: 8px;
+            color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+            font-weight: 900;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .clutch-stat-value {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffd700;
+            line-height: 1;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .clutch-stat-sub {
+            font-size: 26px;
+            font-weight: 900;
+            color: #ffd700;
+            line-height: 1;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .clutch-stat-sub {
+            font-size: 7px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 2px;
+        }
+
+        .profile-badges {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+            justify-content: center;
+        }
+
+        .profile-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 7px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background: #003366;
+            color: white;
+        }
+
+        .profile-badge.clutch { background: #ffd700; color: #000; }
+        .profile-badge.fighter { background: #f44336; }
+        .profile-badge.closer { background: #4caf50; }
+
+        .card-footer {
+            background: rgba(0,0,0,0.05);
+            padding: 8px 12px;
+            text-align: center;
+        }
+
+        .card-serial {
+            font-size: 7px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .rarity-indicator {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #ffd700;
+            color: #000;
+            border-radius: 12px;
+            font-size: 8px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .calendar-controls button {
+            background: #003366;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .calendar-controls button:hover {
+            background: #00a8e1;
+        }
+
+        .calendar-controls span {
+            font-size: 20px;
+            font-weight: 700;
+            color: #003366;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .calendar-header {
+            display: contents;
+        }
+
+        .day-name {
+            text-align: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: #003366;
+            padding: 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: #f5f7fa;
+            border-radius: 4px;
+        }
+
+        .calendar-day {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e5e5e5;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #003366;
+        }
+
+        .calendar-day:hover {
+            border-color: #00a8e1;
+            background: #f0f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,168,225,0.2);
+        }
+
+        .calendar-day.other-month {
+            color: #ccc;
+            background: #fafafa;
+            border-color: #f0f0f0;
+        }
+
+        .calendar-day.has-match {
+            color: white;
+            border: none;
+            font-weight: 700;
+            position: relative;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .calendar-day.multiple-matches::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.3);
+        }
+
+        .calendar-day.win {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+        }
+
+        .calendar-day.win:hover {
+            box-shadow: 0 4px 12px rgba(76,175,80,0.5);
+        }
+
+        .calendar-day.loss {
+            background: linear-gradient(135deg, #c62828 0%, #f44336 100%);
+            box-shadow: 0 2px 8px rgba(244,67,54,0.3);
+        }
+
+        .calendar-day.loss:hover {
+            box-shadow: 0 4px 12px rgba(244,67,54,0.5);
+        }
+
+        .calendar-day.pending {
+            background: linear-gradient(135deg, #f57c00 0%, #ff9800 100%);
+            box-shadow: 0 2px 8px rgba(255,152,0,0.3);
+        }
+
+        .calendar-day.pending:hover {
+            box-shadow: 0 4px 12px rgba(255,152,0,0.5);
+        }
+
+        /* Día actual */
+        .calendar-day.today {
+            border: 3px solid #00a8e1;
+            font-weight: 900;
+            box-shadow: 0 0 0 2px white, 0 0 12px rgba(0,168,225,0.5);
+            background: linear-gradient(135deg, rgba(0,168,225,0.1) 0%, rgba(0,168,225,0.05) 100%);
+            color: #00a8e1;
+        }
+
+        .calendar-day.today:hover {
+            box-shadow: 0 0 0 2px white, 0 0 20px rgba(0,168,225,0.8);
+            transform: translateY(-2px);
+        }
+
+        /* Hoy con partido ganado */
+        .calendar-day.today.win {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            color: white;
+            border: 3px solid rgba(255,255,255,0.9);
+            box-shadow: 0 0 0 3px #00a8e1, 0 2px 8px rgba(76,175,80,0.3);
+        }
+
+        .calendar-day.today.win:hover {
+            box-shadow: 0 0 0 3px #00a8e1, 0 4px 12px rgba(76,175,80,0.5);
+        }
+
+        /* Hoy con partido perdido */
+        .calendar-day.today.loss {
+            background: linear-gradient(135deg, #c62828 0%, #f44336 100%);
+            color: white;
+            border: 3px solid rgba(255,255,255,0.9);
+            box-shadow: 0 0 0 3px #00a8e1, 0 2px 8px rgba(244,67,54,0.3);
+        }
+
+        .calendar-day.today.loss:hover {
+            box-shadow: 0 0 0 3px #00a8e1, 0 4px 12px rgba(244,67,54,0.5);
+        }
+
+        /* Hoy con partido pendiente */
+        .calendar-day.today.pending {
+            background: linear-gradient(135deg, #f57c00 0%, #ff9800 100%);
+            color: white;
+            border: 3px solid rgba(255,255,255,0.9);
+            box-shadow: 0 0 0 3px #00a8e1, 0 2px 8px rgba(255,152,0,0.3);
+        }
+
+        .calendar-day.today.pending:hover {
+            box-shadow: 0 0 0 3px #00a8e1, 0 4px 12px rgba(255,152,0,0.5);
+        }
+
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .match-item {
+            background: linear-gradient(135deg, #001a33 0%, #003366 100%);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: stretch;
+            border: none;
+            transition: all 0.3s;
+            overflow: hidden;
+            min-height: 140px;
+        }
+
+        .match-item:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transform: translateY(-3px);
+        }
+
+        .match-player {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+        }
+
+        .match-player.local {
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .match-player.visitante {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .match-player.winner {
+            background: rgba(76, 175, 80, 0.15);
+        }
+
+        .match-player-name {
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .match-player-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .match-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 30px;
+            background: rgba(0,0,0,0.2);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            min-width: 180px;
+        }
+
+        .match-vs {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .match-result-display {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .match-result-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+        }
+
+        .match-result-number.winner {
+            color: #4caf50;
+        }
+
+        .match-result-separator {
+            font-size: 24px;
+            color: rgba(255,255,255,0.3);
+            font-weight: 300;
+        }
+
+        .match-sets-display {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .tb-sup {
+            font-size: 10px;
+            vertical-align: super;
+            margin-left: 2px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .match-date-display {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .match-actions-h2h {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .match-item:hover .match-actions-h2h {
+            opacity: 1;
+        }
+
+        .btn-h2h {
+            padding: 6px 12px;
+            font-size: 11px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+
+        .btn-h2h.edit {
+            background: rgba(0,168,225,0.9);
+            color: white;
+        }
+
+        .btn-h2h.edit:hover {
+            background: #00a8e1;
+        }
+
+        .btn-h2h.delete {
+            background: rgba(244,67,54,0.9);
+            color: white;
+        }
+
+        .btn-h2h.delete:hover {
+            background: #f44336;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-edit {
+            background: #003366;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #004080;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .btn-primary {
+            background: #00a8e1;
+            color: white;
+            padding: 14px 32px;
+            font-size: 14px;
+        }
+
+        .btn-primary:hover {
+            background: #0095cc;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #003366;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #00a8e1;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #003366;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            max-width: min(520px, calc(100vw - 40px));
+            text-align: center;
+        }
+
+        .toast.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(-6px);
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .day-matches-modal .modal-content {
+            max-width: 500px;
+            padding: 30px;
+        }
+
+        .day-match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .day-match-item {
+            background: #f5f7fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #e5e5e5;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-match-item:hover {
+            background: #e8eef5;
+            transform: translateX(5px);
+        }
+
+        .day-match-item.win {
+            border-left-color: #4caf50;
+        }
+
+        .day-match-item.loss {
+            border-left-color: #f44336;
+        }
+
+        .day-match-item.pending {
+            border-left-color: #ff9800;
+        }
+
+        .day-match-info {
+            flex: 1;
+        }
+
+        .day-match-title {
+            font-weight: 700;
+            color: #003366;
+            margin-bottom: 3px;
+        }
+
+        .day-match-score {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e5e5;
+        }
+
+        .modal-header h3 {
+            color: #003366;
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+            @media (max-width: 1200px) {
+            .stats-row {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-grid-three {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav button {
+                padding: 10px 16px;
+                font-size: 11px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .stat-box {
+                padding: 15px 10px;
+            }
+
+            .stat-box .value {
+                font-size: 28px;
+            }
+
+            .stat-box .label {
+                font-size: 10px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar {
+                gap: 4px;
+                padding: 15px;
+            }
+
+            .calendar-day {
+                height: 50px;
+                font-size: 12px;
+            }
+
+            .calendar-day.has-match {
+                font-size: 14px;
+            }
+
+            .day-name {
+                font-size: 10px;
+                padding: 8px 0;
+            }
+
+            .match-item {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .match-player {
+                padding: 20px;
+                align-items: center !important;
+                text-align: center !important;
+            }
+
+            .match-player-name {
+                font-size: 18px;
+            }
+
+            .match-center {
+                border-left: none;
+                border-right: none;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                min-width: 100%;
+                padding: 20px;
+            }
+
+            .match-result-number {
+                font-size: 32px;
+            }
+
+            .match-actions-h2h {
+                position: static;
+                opacity: 1;
+                margin-top: 15px;
+                justify-content: center;
+            }
+
+            .section-header h2 {
+                font-size: 18px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            #calendario .container,
+            #partidos .container,
+            #crear .container,
+            #dashboard .container {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 18px;
+            }
+
+            .subtitle {
+                font-size: 9px;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+
+            .hero {
+                padding: 20px 15px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .calendar-controls {
+                padding: 15px;
+            }
+
+            .calendar-controls span {
+                font-size: 14px;
+            }
+
+            .calendar-controls button {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+
+            .match-player-name {
+                font-size: 16px;
+            }
+
+            .match-result-number {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo">ATP <span>TOUR STATS</span></div>
+                <div class="subtitle">LIGA VILLANUEVA DEL PARDILLO</div>
+            </div>
+            <div class="nav">
+                <button data-section="dashboard" onclick="showSection('dashboard', this)" class="active">HOME</button>
+                <button data-section="estadisticas" onclick="showSection('estadisticas', this)">ESTADÍSTICAS</button>
+                <button data-section="calendario" onclick="showSection('calendario', this)">CALENDARIO</button>
+                <button data-section="partidos" onclick="showSection('partidos', this)">PARTIDOS</button>
+                <button data-section="crear" onclick="showSection('crear', this)" class="create-btn">+ PARTIDO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard" class="section active">
+        <div class="hero">
+            <h1>MANUEL FERNANDEZ</h1>
+            <div class="rank-info">Single Rankings | ESP</div>
+            
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="value" id="heroMatches">0</div>
+                    <div class="label">Partidos Jugados</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="heroWinRate">0%</div>
+                    <div class="label">Win Rate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="heroWins">0</div>
+                    <div class="label">Victorias</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value" id="heroLosses">0</div>
+                    <div class="label">Derrotas</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="section-header">
+                <h2>RENDIMIENTO <span>ACTUAL</span></h2>
+            </div>
+
+            <!-- Métricas principales en tiempo real -->
+            <div class="content-grid-three animate-in">
+                <div class="stats-mini-card">
+                    <div class="mini-value" id="currentStreak">0</div>
+                    <div class="mini-label" id="streakLabel">Racha Actual</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="streakProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="stats-mini-card">
+                    <div class="mini-value" id="avgSetsPerMatch">0.0</div>
+                    <div class="mini-label">Sets por Partido</div>
+                    <div class="mini-change positive" id="setsChange">Promedio general</div>
+                </div>
+                <div class="stats-mini-card">
+                    <div class="mini-value" id="tiebreakWinRate">0%</div>
+                    <div class="mini-label">Win Rate Tie-breaks</div>
+                    <div class="mini-change" id="tbChange">0/0 ganados</div>
+                </div>
+            </div>
+
+            <!-- Forma reciente -->
+            <div class="card fade-in">
+                <h3>📊 Forma Reciente (Últimos 10 partidos)</h3>
+                <div class="recent-form" id="recentForm"></div>
+                <div style="margin-top: 15px;">
+                    <div id="streakBadge"></div>
+                </div>
+            </div>
+
+            <!-- Últimos partidos -->
+            <div style="margin-top: 25px;">
+                <div class="card">
+                    <h3>🎾 Últimos Partidos</h3>
+                    <div class="match-list" id="recentMatches"></div>
+                </div>
+            </div>
+
+            <!-- Call to action -->
+            <div style="text-align: center; margin-top: 30px; padding: 30px;">
+                <p style="color: #666; margin-bottom: 15px; font-size: 14px;">¿Listo para registrar tu próximo partido?</p>
+                <button onclick="showSection('crear')" class="btn btn-primary" style="padding: 16px 40px; font-size: 15px;">➕ Crear Nuevo Partido</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="estadisticas" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>FICHAS DE <span>JUGADOR POR AÑO</span></h2>
+            </div>
+
+
+            <!-- Contenedor del carrusel -->
+            <div class="cards-carousel" id="cardsCarousel">
+                <!-- Las cartas se generan dinámicamente por JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <div id="calendario" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>CALENDARIO <span>DE PARTIDOS</span></h2>
+            </div>
+            <div class="card">
+                <div class="calendar-controls">
+                    <button onclick="changeMonth(-1)">← Anterior</button>
+                    <span id="currentMonth"></span>
+                    <button onclick="changeMonth(1)">Siguiente →</button>
+                </div>
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <div class="day-name">Lun</div>
+                        <div class="day-name">Mar</div>
+                        <div class="day-name">Mié</div>
+                        <div class="day-name">Jue</div>
+                        <div class="day-name">Vie</div>
+                        <div class="day-name">Sáb</div>
+                        <div class="day-name">Dom</div>
+                    </div>
+                    <div id="calendarGrid" style="display: contents;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="partidos" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>HISTORIAL <span>DE PARTIDOS</span></h2>
+            </div>
+            <div class="match-list" id="matchesList"></div>
+        </div>
+    </div>
+
+    <div id="crear" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>CREAR <span>NUEVO PARTIDO</span></h2>
+            </div>
+            <div class="card">
+                <form id="matchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fecha del Partido</label>
+                            <input type="date" id="matchDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Posición</label>
+                            <select id="position">
+                                <option value="local">Soy Local</option>
+                                <option value="visitante">Soy Visitante</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tu Nombre</label>
+                            <input type="text" id="playerName" placeholder="Tu nombre" value="Manuel Fernandez" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Oponente</label>
+                            <input type="text" id="opponent" placeholder="Nombre del oponente" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Resultado</label>
+                            <select id="result">
+                                <option value="">Pendiente</option>
+                                <option value="win">Victoria</option>
+                                <option value="loss">Derrota</option>
+                            </select>
+                        </div>
+                    </div>
+                    <h3 style="color: #003366; margin: 25px 0 15px; font-size: 16px;">MARCADOR</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Set 1 - Tú</label>
+                            <select id="set1Me"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Set 1 - Rival</label>
+                            <select id="set1Opp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set1TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Desempate (Set 1)</label>
+                            <select id="set1TBType">
+                                <option value="tb">Tie-break</option>
+                                <option value="golden">Punto de oro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set1TBPointsRow" style="display:none;">
+                        <div class="form-group">
+                            <label>Desempate - Tú</label>
+                            <select id="set1TBMe"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Desempate - Rival</label>
+                            <select id="set1TBOpp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set1GPRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Punto de oro (Set 1) - Ganador</label>
+                            <select id="set1GPWinner">
+                                <option value=""></option>
+                                <option value="me">Tú</option>
+                                <option value="opp">Rival</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Set 2 - Tú</label>
+                            <select id="set2Me"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Set 2 - Rival</label>
+                            <select id="set2Opp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set2TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Desempate (Set 2)</label>
+                            <select id="set2TBType">
+                                <option value="tb">Tie-break</option>
+                                <option value="golden">Punto de oro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set2TBPointsRow" style="display:none;">
+                        <div class="form-group">
+                            <label>Desempate - Tú</label>
+                            <select id="set2TBMe"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Desempate - Rival</label>
+                            <select id="set2TBOpp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set2GPRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Punto de oro (Set 2) - Ganador</label>
+                            <select id="set2GPWinner">
+                                <option value=""></option>
+                                <option value="me">Tú</option>
+                                <option value="opp">Rival</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Set 3 - Tú</label>
+                            <select id="set3Me"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Set 3 - Rival</label>
+                            <select id="set3Opp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set3TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Desempate (Set 3)</label>
+                            <select id="set3TBType">
+                                <option value="tb">Tie-break</option>
+                                <option value="golden">Punto de oro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set3TBPointsRow" style="display:none;">
+                        <div class="form-group">
+                            <label>Desempate - Tú</label>
+                            <select id="set3TBMe"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Desempate - Rival</label>
+                            <select id="set3TBOpp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set3GPRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Punto de oro (Set 3) - Ganador</label>
+                            <select id="set3GPWinner">
+                                <option value=""></option>
+                                <option value="me">Tú</option>
+                                <option value="opp">Rival</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Set 4 - Tú</label>
+                            <select id="set4Me"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Set 4 - Rival</label>
+                            <select id="set4Opp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set4TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Desempate (Set 4)</label>
+                            <select id="set4TBType">
+                                <option value="tb">Tie-break</option>
+                                <option value="golden">Punto de oro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set4TBPointsRow" style="display:none;">
+                        <div class="form-group">
+                            <label>Desempate - Tú</label>
+                            <select id="set4TBMe"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Desempate - Rival</label>
+                            <select id="set4TBOpp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set4GPRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Punto de oro (Set 4) - Ganador</label>
+                            <select id="set4GPWinner">
+                                <option value=""></option>
+                                <option value="me">Tú</option>
+                                <option value="opp">Rival</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Set 5 - Tú</label>
+                            <select id="set5Me"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Set 5 - Rival</label>
+                            <select id="set5Opp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set5TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Desempate (Set 5)</label>
+                            <select id="set5TBType">
+                                <option value="tb">Tie-break</option>
+                                <option value="golden">Punto de oro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set5TBPointsRow" style="display:none;">
+                        <div class="form-group">
+                            <label>Desempate - Tú</label>
+                            <select id="set5TBMe"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Desempate - Rival</label>
+                            <select id="set5TBOpp"></select>
+                        </div>
+                    </div>
+                    <div class="form-row" id="set5GPRow" style="display:none; grid-template-columns: 1fr;">
+                        <div class="form-group">
+                            <label>Punto de oro (Set 5) - Ganador</label>
+                            <select id="set5GPWinner">
+                                <option value=""></option>
+                                <option value="me">Tú</option>
+                                <option value="opp">Rival</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar Partido</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Partido</h3>
+                <button class="close-modal" onclick="closeEditModal()">×</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha del Partido</label>
+                        <input type="date" id="editDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Posición</label>
+                        <select id="editPosition">
+                            <option value="local">Soy Local</option>
+                            <option value="visitante">Soy Visitante</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tu Nombre</label>
+                        <input type="text" id="editPlayerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Oponente</label>
+                        <input type="text" id="editOpponent" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Resultado</label>
+                        <select id="editResult">
+                            <option value="">Pendiente</option>
+                            <option value="win">Victoria</option>
+                            <option value="loss">Derrota</option>
+                        </select>
+                    </div>
+                </div>
+                <h3 style="color: #003366; margin: 20px 0 15px; font-size: 14px;">MARCADOR</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Set 1 - Tú</label>
+                        <select id="editSet1Me"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Set 1 - Rival</label>
+                        <select id="editSet1Opp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet1TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Desempate (Set 1)</label>
+                        <select id="editSet1TBType">
+                            <option value="tb">Tie-break</option>
+                            <option value="golden">Punto de oro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet1TBPointsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Desempate - Tú</label>
+                        <select id="editSet1TBMe"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Desempate - Rival</label>
+                        <select id="editSet1TBOpp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet1GPRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Punto de oro (Set 1) - Ganador</label>
+                        <select id="editSet1GPWinner">
+                            <option value=""></option>
+                            <option value="me">Tú</option>
+                            <option value="opp">Rival</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Set 2 - Tú</label>
+                        <select id="editSet2Me"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Set 2 - Rival</label>
+                        <select id="editSet2Opp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet2TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Desempate (Set 2)</label>
+                        <select id="editSet2TBType">
+                            <option value="tb">Tie-break</option>
+                            <option value="golden">Punto de oro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet2TBPointsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Desempate - Tú</label>
+                        <select id="editSet2TBMe"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Desempate - Rival</label>
+                        <select id="editSet2TBOpp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet2GPRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Punto de oro (Set 2) - Ganador</label>
+                        <select id="editSet2GPWinner">
+                            <option value=""></option>
+                            <option value="me">Tú</option>
+                            <option value="opp">Rival</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Set 3 - Tú</label>
+                        <select id="editSet3Me"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Set 3 - Rival</label>
+                        <select id="editSet3Opp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet3TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Desempate (Set 3)</label>
+                        <select id="editSet3TBType">
+                            <option value="tb">Tie-break</option>
+                            <option value="golden">Punto de oro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet3TBPointsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Desempate - Tú</label>
+                        <select id="editSet3TBMe"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Desempate - Rival</label>
+                        <select id="editSet3TBOpp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet3GPRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Punto de oro (Set 3) - Ganador</label>
+                        <select id="editSet3GPWinner">
+                            <option value=""></option>
+                            <option value="me">Tú</option>
+                            <option value="opp">Rival</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Set 4 - Tú</label>
+                        <select id="editSet4Me"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Set 4 - Rival</label>
+                        <select id="editSet4Opp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet4TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Desempate (Set 4)</label>
+                        <select id="editSet4TBType">
+                            <option value="tb">Tie-break</option>
+                            <option value="golden">Punto de oro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet4TBPointsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Desempate - Tú</label>
+                        <select id="editSet4TBMe"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Desempate - Rival</label>
+                        <select id="editSet4TBOpp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet4GPRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Punto de oro (Set 4) - Ganador</label>
+                        <select id="editSet4GPWinner">
+                            <option value=""></option>
+                            <option value="me">Tú</option>
+                            <option value="opp">Rival</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Set 5 - Tú</label>
+                        <select id="editSet5Me"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Set 5 - Rival</label>
+                        <select id="editSet5Opp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet5TBTypeRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Desempate (Set 5)</label>
+                        <select id="editSet5TBType">
+                            <option value="tb">Tie-break</option>
+                            <option value="golden">Punto de oro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet5TBPointsRow" style="display:none;">
+                    <div class="form-group">
+                        <label>Desempate - Tú</label>
+                        <select id="editSet5TBMe"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Desempate - Rival</label>
+                        <select id="editSet5TBOpp"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="editSet5GPRow" style="display:none; grid-template-columns: 1fr;">
+                    <div class="form-group">
+                        <label>Punto de oro (Set 5) - Ganador</label>
+                        <select id="editSet5GPWinner">
+                            <option value=""></option>
+                            <option value="me">Tú</option>
+                            <option value="opp">Rival</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Actualizar Partido</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dayMatchesModal" class="modal day-matches-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="dayMatchesTitle">Partidos del Día</h3>
+                <button class="close-modal" onclick="closeDayMatchesModal()">×</button>
+            </div>
+            <div class="day-match-list" id="dayMatchesList"></div>
+            <button class="btn btn-primary" onclick="createMatchFromCalendar()" style="width: 100%; margin-top: 10px;">+ Crear Nuevo Partido</button>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirmación</h3>
+                <button class="close-modal" onclick="closeConfirmModal()">×</button>
+            </div>
+            <div id="confirmMessage" style="color:#333; font-size:14px;"></div>
+            <div class="confirm-actions">
+                <button class="btn" onclick="closeConfirmModal()" style="background:#e5e5e5; color:#003366;">Cancelar</button>
+                <button class="btn btn-primary" id="confirmOkBtn" type="button">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        let matches = [];
+        let currentMonth = new Date();
+        let winLossChart = null;
+        let monthlyChart = null;
+        let setsByScoreChart = null;
+        let selectedDate = null;
+        let autoRefreshInterval = null;
+
+        let toastTimer = null;
+        let confirmOkHandler = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('active');
+            }, 2200);
+        }
+
+        function openConfirmModal(message, onOk) {
+            document.getElementById('confirmMessage').textContent = message;
+            confirmOkHandler = typeof onOk === 'function' ? onOk : null;
+
+            const okBtn = document.getElementById('confirmOkBtn');
+            okBtn.onclick = () => {
+                const handler = confirmOkHandler;
+                closeConfirmModal();
+                if (handler) handler();
+            };
+
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            confirmOkHandler = null;
+        }
+
+        function computeSetsWon(match) {
+            let setsPlayer = 0;
+            let setsOpp = 0;
+
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                if (me !== undefined && opp !== undefined && me !== '' && opp !== '') {
+                    if (parseInt(me, 10) > parseInt(opp, 10)) setsPlayer++;
+                    else setsOpp++;
+                }
+            }
+
+            return { setsPlayer, setsOpp };
+        }
+
+        function buildScoreFromMatch(match) {
+            const sets = [];
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                if (me !== undefined && opp !== undefined && me !== '' && opp !== '') {
+                    const meN = parseInt(me, 10);
+                    const oppN = parseInt(opp, 10);
+
+                    let suffix = '';
+                    if ((meN === 7 && oppN === 6) || (meN === 6 && oppN === 7)) {
+                        const tbType = match[`tb${i}Type`] || 'tb';
+                        if (tbType === 'golden') {
+                            suffix = '(GP)';
+                        } else {
+                            const tbMe = match[`tb${i}Me`];
+                            const tbOpp = match[`tb${i}Opp`];
+                            if (tbMe !== undefined && tbOpp !== undefined && tbMe !== '' && tbOpp !== '') {
+                                suffix = `(${tbMe}-${tbOpp})`;
+                            }
+                        }
+                    }
+
+                    sets.push(`${me}-${opp}${suffix}`);
+                }
+            }
+            return sets.length > 0 ? sets.join(' ') : '';
+        }
+
+        function buildDisplayScore(match) {
+            const sets = [];
+            const youOnLeft = match.position !== 'visitante';
+
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                if (me !== undefined && opp !== undefined && me !== '' && opp !== '') {
+                    const meN = parseInt(me, 10);
+                    const oppN = parseInt(opp, 10);
+
+                    let suffix = '';
+                    if ((meN === 7 && oppN === 6) || (meN === 6 && oppN === 7)) {
+                        const tbType = match[`tb${i}Type`] || 'tb';
+                        if (tbType === 'golden') {
+                            suffix = '(GP)';
+                        } else {
+                            const tbMe = match[`tb${i}Me`];
+                            const tbOpp = match[`tb${i}Opp`];
+                            if (tbMe !== undefined && tbOpp !== undefined && tbMe !== '' && tbOpp !== '') {
+                                suffix = youOnLeft ? `(${tbMe}-${tbOpp})` : `(${tbOpp}-${tbMe})`;
+                            }
+                        }
+                    }
+
+                    sets.push(youOnLeft ? `${me}-${opp}${suffix}` : `${opp}-${me}${suffix}`);
+                }
+            }
+
+            return sets.length > 0 ? sets.join(' ') : '';
+        }
+
+        function buildDisplayScoreHtml(match) {
+            const sets = [];
+            const youOnLeft = match.position !== 'visitante';
+
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                if (me === undefined || opp === undefined || me === '' || opp === '') continue;
+
+                const meN = parseInt(me, 10);
+                const oppN = parseInt(opp, 10);
+                const leftGames = youOnLeft ? meN : oppN;
+                const rightGames = youOnLeft ? oppN : meN;
+
+                const isTBSet = (meN === 7 && oppN === 6) || (meN === 6 && oppN === 7);
+                if (!isTBSet) {
+                    sets.push(`${leftGames}-${rightGames}`);
+                    continue;
+                }
+
+                const tbType = match[`tb${i}Type`] || 'tb';
+                if (tbType === 'golden') {
+                    // Mostrar GP como superscript en el lado que tiene el 7
+                    const leftIsWinner = leftGames === 7;
+                    const leftPart = leftIsWinner ? `7<span class="tb-sup">GP</span>` : '6';
+                    const rightPart = leftIsWinner ? '6' : `7<span class="tb-sup">GP</span>`;
+                    sets.push(`${leftPart}-${rightPart}`);
+                    continue;
+                }
+
+                const tbMe = match[`tb${i}Me`];
+                const tbOpp = match[`tb${i}Opp`];
+                if (tbMe === undefined || tbOpp === undefined || tbMe === '' || tbOpp === '') {
+                    sets.push(`${leftGames}-${rightGames}`);
+                    continue;
+                }
+
+                const leftTb = youOnLeft ? tbMe : tbOpp;
+                const rightTb = youOnLeft ? tbOpp : tbMe;
+                sets.push(`${leftGames}<span class="tb-sup">${leftTb}</span>-${rightGames}<span class="tb-sup">${rightTb}</span>`);
+            }
+
+            return sets.length > 0 ? sets.join(' ') : '';
+        }
+
+        const VALID_SET_PAIRS = (() => {
+            const pairs = [];
+            for (let x = 0; x <= 4; x++) pairs.push([6, x]);
+            pairs.push([7, 5]);
+            pairs.push([7, 6]);
+            for (let x = 0; x <= 4; x++) pairs.push([x, 6]);
+            pairs.push([5, 7]);
+            pairs.push([6, 7]);
+            return pairs;
+        })();
+
+        function isValidSetPair(meN, oppN) {
+            return VALID_SET_PAIRS.some(([a, b]) => a === meN && b === oppN);
+        }
+
+        function getSetEl(prefix, setIndex, kind) {
+            // kind: 'Me' | 'Opp' | 'TBType' | 'TBMe' | 'TBOpp' | 'TBTypeRow' | 'TBPointsRow'
+            if (prefix === '') {
+                if (kind === 'Me' || kind === 'Opp') return document.getElementById(`set${setIndex}${kind}`);
+                if (kind === 'TBType') return document.getElementById(`set${setIndex}TBType`);
+                if (kind === 'TBMe') return document.getElementById(`set${setIndex}TBMe`);
+                if (kind === 'TBOpp') return document.getElementById(`set${setIndex}TBOpp`);
+                if (kind === 'TBTypeRow') return document.getElementById(`set${setIndex}TBTypeRow`);
+                if (kind === 'TBPointsRow') return document.getElementById(`set${setIndex}TBPointsRow`);
+                if (kind === 'GPRow') return document.getElementById(`set${setIndex}GPRow`);
+                if (kind === 'GPWinner') return document.getElementById(`set${setIndex}GPWinner`);
+                return null;
+            }
+
+            if (kind === 'Me' || kind === 'Opp') return document.getElementById(`${prefix}Set${setIndex}${kind}`);
+            if (kind === 'TBType') return document.getElementById(`${prefix}Set${setIndex}TBType`);
+            if (kind === 'TBMe') return document.getElementById(`${prefix}Set${setIndex}TBMe`);
+            if (kind === 'TBOpp') return document.getElementById(`${prefix}Set${setIndex}TBOpp`);
+            if (kind === 'TBTypeRow') return document.getElementById(`${prefix}Set${setIndex}TBTypeRow`);
+            if (kind === 'TBPointsRow') return document.getElementById(`${prefix}Set${setIndex}TBPointsRow`);
+            if (kind === 'GPRow') return document.getElementById(`${prefix}Set${setIndex}GPRow`);
+            if (kind === 'GPWinner') return document.getElementById(`${prefix}Set${setIndex}GPWinner`);
+            return null;
+        }
+
+        function getSetWinnerKeyFromEls(meEl, oppEl) {
+            if (!meEl || !oppEl) return '';
+            if (meEl.value === '' || oppEl.value === '') return '';
+            const meN = parseInt(meEl.value, 10);
+            const oppN = parseInt(oppEl.value, 10);
+            if (Number.isNaN(meN) || Number.isNaN(oppN)) return '';
+            return meN > oppN ? 'me' : 'opp';
+        }
+
+        function fillSelectWithRange(selectEl, min, max, includeBlank) {
+            if (!selectEl) return;
+            const current = selectEl.value;
+            selectEl.innerHTML = '';
+            if (includeBlank) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '';
+                selectEl.appendChild(opt);
+            }
+            for (let n = min; n <= max; n++) {
+                const opt = document.createElement('option');
+                opt.value = String(n);
+                opt.textContent = String(n);
+                selectEl.appendChild(opt);
+            }
+            if ([...selectEl.options].some(o => o.value === current)) selectEl.value = current;
+        }
+
+        function restrictSelectToAllowed(selectEl, allowedValues) {
+            if (!selectEl) return;
+            const current = selectEl.value;
+            const allowed = new Set(allowedValues.map(String));
+            for (const opt of [...selectEl.options]) {
+                opt.disabled = !allowed.has(opt.value);
+            }
+            if (current !== '' && !allowed.has(current)) selectEl.value = '';
+        }
+
+        function updateSetPairConstraints(prefix, setIndex) {
+            const meEl = getSetEl(prefix, setIndex, 'Me');
+            const oppEl = getSetEl(prefix, setIndex, 'Opp');
+            if (!meEl || !oppEl) return;
+
+            const meVal = meEl.value;
+            const oppVal = oppEl.value;
+
+            const possibleMe = new Set(['']);
+            const possibleOpp = new Set(['']);
+
+            if (oppVal === '') {
+                VALID_SET_PAIRS.forEach(([a]) => possibleMe.add(String(a)));
+            } else {
+                const oppN = parseInt(oppVal, 10);
+                VALID_SET_PAIRS.forEach(([a, b]) => {
+                    if (b === oppN) possibleMe.add(String(a));
+                });
+            }
+
+            if (meVal === '') {
+                VALID_SET_PAIRS.forEach(([, b]) => possibleOpp.add(String(b)));
+            } else {
+                const meN = parseInt(meVal, 10);
+                VALID_SET_PAIRS.forEach(([a, b]) => {
+                    if (a === meN) possibleOpp.add(String(b));
+                });
+            }
+
+            restrictSelectToAllowed(meEl, [...possibleMe]);
+            restrictSelectToAllowed(oppEl, [...possibleOpp]);
+
+            syncTiebreakUI(prefix, setIndex);
+        }
+
+        function syncTiebreakUI(prefix, setIndex) {
+            const meEl = getSetEl(prefix, setIndex, 'Me');
+            const oppEl = getSetEl(prefix, setIndex, 'Opp');
+            const typeRow = getSetEl(prefix, setIndex, 'TBTypeRow');
+            const pointsRow = getSetEl(prefix, setIndex, 'TBPointsRow');
+            const typeEl = getSetEl(prefix, setIndex, 'TBType');
+            const tbMeEl = getSetEl(prefix, setIndex, 'TBMe');
+            const tbOppEl = getSetEl(prefix, setIndex, 'TBOpp');
+            const gpRow = getSetEl(prefix, setIndex, 'GPRow');
+            const gpWinnerEl = getSetEl(prefix, setIndex, 'GPWinner');
+
+            if (!meEl || !oppEl || !typeRow || !pointsRow || !typeEl || !tbMeEl || !tbOppEl || !gpRow || !gpWinnerEl) return;
+
+            const meVal = meEl.value;
+            const oppVal = oppEl.value;
+            const isTBSet = (meVal === '7' && oppVal === '6') || (meVal === '6' && oppVal === '7');
+
+            if (!isTBSet) {
+                typeRow.style.display = 'none';
+                pointsRow.style.display = 'none';
+                gpRow.style.display = 'none';
+                typeEl.value = 'tb';
+                tbMeEl.value = '';
+                tbOppEl.value = '';
+                gpWinnerEl.value = '';
+                return;
+            }
+
+            typeRow.style.display = 'grid';
+            if (typeEl.value === 'golden') {
+                pointsRow.style.display = 'none';
+                tbMeEl.value = '';
+                tbOppEl.value = '';
+                gpRow.style.display = 'grid';
+                if (!gpWinnerEl.value) {
+                    gpWinnerEl.value = getSetWinnerKeyFromEls(meEl, oppEl);
+                }
+            } else {
+                pointsRow.style.display = 'grid';
+                gpRow.style.display = 'none';
+                gpWinnerEl.value = '';
+            }
+        }
+
+        function setSetInputsEnabled(prefix, enabled) {
+            for (let i = 1; i <= 5; i++) {
+                const meEl = getSetEl(prefix, i, 'Me');
+                const oppEl = getSetEl(prefix, i, 'Opp');
+                const typeEl = getSetEl(prefix, i, 'TBType');
+                const tbMeEl = getSetEl(prefix, i, 'TBMe');
+                const tbOppEl = getSetEl(prefix, i, 'TBOpp');
+                const typeRow = getSetEl(prefix, i, 'TBTypeRow');
+                const pointsRow = getSetEl(prefix, i, 'TBPointsRow');
+                const gpRow = getSetEl(prefix, i, 'GPRow');
+                const gpWinnerEl = getSetEl(prefix, i, 'GPWinner');
+
+                if (!meEl || !oppEl) continue;
+                meEl.disabled = !enabled;
+                oppEl.disabled = !enabled;
+                if (typeEl) typeEl.disabled = !enabled;
+                if (tbMeEl) tbMeEl.disabled = !enabled;
+                if (tbOppEl) tbOppEl.disabled = !enabled;
+                if (gpWinnerEl) gpWinnerEl.disabled = !enabled;
+                if (!enabled) {
+                    meEl.value = '';
+                    oppEl.value = '';
+                    if (typeEl) typeEl.value = 'tb';
+                    if (tbMeEl) tbMeEl.value = '';
+                    if (tbOppEl) tbOppEl.value = '';
+                    if (gpWinnerEl) gpWinnerEl.value = '';
+                    if (typeRow) typeRow.style.display = 'none';
+                    if (pointsRow) pointsRow.style.display = 'none';
+                    if (gpRow) gpRow.style.display = 'none';
+                }
+            }
+        }
+
+        function validatePendingHasNoSets(match) {
+            if (match.result !== '') return true;
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                const tbType = match[`tb${i}Type`];
+                const tbMe = match[`tb${i}Me`];
+                const tbOpp = match[`tb${i}Opp`];
+                const gpWinner = match[`gp${i}Winner`];
+                if ((me && me !== '') || (opp && opp !== '') || (tbType && tbType !== '') || (tbMe && tbMe !== '') || (tbOpp && tbOpp !== '') || (gpWinner && gpWinner !== '')) return false;
+            }
+            return true;
+        }
+
+        function validateMatchScore(match) {
+            for (let i = 1; i <= 5; i++) {
+                const me = match[`set${i}Me`];
+                const opp = match[`set${i}Opp`];
+                const tbType = match[`tb${i}Type`] || '';
+                const tbMe = match[`tb${i}Me`];
+                const tbOpp = match[`tb${i}Opp`];
+
+                const meBlank = me === undefined || me === '';
+                const oppBlank = opp === undefined || opp === '';
+
+                if (meBlank && oppBlank) {
+                    if ((tbType && tbType !== '') || (tbMe && tbMe !== '') || (tbOpp && tbOpp !== '')) {
+                        return { ok: false, message: `Set ${i}: no puede haber desempate sin marcador de set` };
+                    }
+                    continue;
+                }
+
+                if (meBlank || oppBlank) {
+                    return { ok: false, message: `Set ${i}: completa los juegos de Tú y Rival` };
+                }
+
+                const meN = parseInt(me, 10);
+                const oppN = parseInt(opp, 10);
+                if (!isValidSetPair(meN, oppN)) {
+                    return { ok: false, message: `Set ${i}: marcador de set no válido` };
+                }
+
+                const isTBSet = (meN === 7 && oppN === 6) || (meN === 6 && oppN === 7);
+                if (!isTBSet) {
+                    if ((tbType && tbType !== '') || (tbMe && tbMe !== '') || (tbOpp && tbOpp !== '')) {
+                        return { ok: false, message: `Set ${i}: el desempate solo aplica en 7-6 / 6-7` };
+                    }
+                    continue;
+                }
+
+                const resolvedTBType = tbType || 'tb';
+                if (resolvedTBType === 'golden') {
+                    const gpWinner = match[`gp${i}Winner`];
+                    const setWinnerKey = meN > oppN ? 'me' : 'opp';
+                    if (!gpWinner) {
+                        return { ok: false, message: `Set ${i}: selecciona el ganador del punto de oro` };
+                    }
+                    if (gpWinner !== setWinnerKey) {
+                        return { ok: false, message: `Set ${i}: ganador del punto de oro debe coincidir con el 7-6 / 6-7` };
+                    }
+                    continue;
+                }
+
+                if (tbMe === '' || tbOpp === '' || tbMe === undefined || tbOpp === undefined) {
+                    return { ok: false, message: `Set ${i}: rellena los puntos del tie-break` };
+                }
+
+                const tbMeN = parseInt(tbMe, 10);
+                const tbOppN = parseInt(tbOpp, 10);
+                const tbWinnerIsMe = tbMeN > tbOppN;
+                const setWinnerIsMe = meN > oppN;
+                if (tbWinnerIsMe !== setWinnerIsMe) {
+                    return { ok: false, message: `Set ${i}: el ganador del tie-break debe coincidir con el 7-6 / 6-7` };
+                }
+
+                const winnerPts = Math.max(tbMeN, tbOppN);
+                const diff = Math.abs(tbMeN - tbOppN);
+                if (winnerPts < 7 || diff < 2) {
+                    return { ok: false, message: `Set ${i}: tie-break debe ganarse con mínimo 7 y diferencia de 2` };
+                }
+            }
+
+            return { ok: true };
+        }
+
+        function handleDayClick(dateStr) {
+            selectedDate = dateStr;
+            const matchesOnDay = matches.filter(m => m.date === dateStr);
+            
+            if (matchesOnDay.length === 0) {
+                // No hay partidos, crear uno nuevo
+                document.getElementById('matchDate').value = dateStr;
+                showSection('crear');
+            } else if (matchesOnDay.length === 1) {
+                // Solo hay un partido, editarlo directamente
+                editMatch(matchesOnDay[0].id);
+            } else {
+                // Hay múltiples partidos, mostrar modal de selección
+                showDayMatchesModal(dateStr, matchesOnDay);
+            }
+        }
+
+        function showDayMatchesModal(dateStr, matchesOnDay) {
+            const date = new Date(dateStr + 'T00:00:00');
+            const dateFormatted = date.toLocaleDateString('es-ES', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            
+            document.getElementById('dayMatchesTitle').textContent = `Partidos del ${dateFormatted}`;
+            
+            const list = document.getElementById('dayMatchesList');
+            list.innerHTML = '';
+            
+            matchesOnDay.forEach(match => {
+                const item = document.createElement('div');
+                item.className = `day-match-item ${match.result || 'pending'}`;
+                
+                const playerName = match.playerName || 'Manuel Fernandez';
+                const matchup = match.position === 'visitante' 
+                    ? `${match.opponent} vs ${playerName}`
+                    : `${playerName} vs ${match.opponent}`;
+                
+                item.innerHTML = `
+                    <div class="day-match-info">
+                        <div class="day-match-title">${matchup}</div>
+                        <div class="day-match-score">${buildDisplayScoreHtml(match) || 'Pendiente'}</div>
+                    </div>
+                `;
+                
+                item.onclick = () => {
+                    closeDayMatchesModal();
+                    editMatch(match.id);
+                };
+                
+                list.appendChild(item);
+            });
+            
+            document.getElementById('dayMatchesModal').classList.add('active');
+        }
+
+        function closeDayMatchesModal() {
+            document.getElementById('dayMatchesModal').classList.remove('active');
+        }
+
+        function createMatchFromCalendar() {
+            closeDayMatchesModal();
+            document.getElementById('matchDate').value = selectedDate;
+            showSection('crear');
+        }
+
+        function loadMatches() {
+            const saved = localStorage.getItem('tennisMatches');
+            if (saved) matches = JSON.parse(saved);
+        }
+
+        function saveMatches() {
+            localStorage.setItem('tennisMatches', JSON.stringify(matches));
+        }
+
+        function showSection(section, buttonEl) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+
+            const sectionEl = document.getElementById(section);
+            const resolvedSection = sectionEl ? section : 'dashboard';
+            document.getElementById(resolvedSection).classList.add('active');
+
+            localStorage.setItem('tennisLastSection', resolvedSection);
+            
+            // Marcar el botón activo solo si event.target existe
+            const evt = window.event;
+            const btn = buttonEl || (evt && evt.target) || document.querySelector(`.nav button[data-section="${resolvedSection}"]`);
+            if (btn) btn.classList.add('active');
+            
+            if (resolvedSection === 'dashboard') {
+                updateDashboard();
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+            if (resolvedSection === 'estadisticas') {
+                updateStatsSection();
+            }
+            if (resolvedSection === 'calendario') renderCalendar();
+            if (resolvedSection === 'partidos') renderMatches();
+        }
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            autoRefreshInterval = setInterval(() => {
+                updateDashboard();
+                updateCharts();
+            }, 5000); // Actualizar cada 5 segundos
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        // Resultado = Pendiente => no permitir sets/marcador
+        document.getElementById('result').addEventListener('change', function() {
+            const isPending = this.value === '';
+            setSetInputsEnabled('', !isPending);
+        });
+
+        document.getElementById('editResult').addEventListener('change', function() {
+            const isPending = this.value === '';
+            setSetInputsEnabled('edit', !isPending);
+        });
+
+        function initScoreDropdownsFor(prefix) {
+            for (let i = 1; i <= 5; i++) {
+                fillSelectWithRange(getSetEl(prefix, i, 'Me'), 0, 7, true);
+                fillSelectWithRange(getSetEl(prefix, i, 'Opp'), 0, 7, true);
+                fillSelectWithRange(getSetEl(prefix, i, 'TBMe'), 0, 30, true);
+                fillSelectWithRange(getSetEl(prefix, i, 'TBOpp'), 0, 30, true);
+
+                const meEl = getSetEl(prefix, i, 'Me');
+                const oppEl = getSetEl(prefix, i, 'Opp');
+                const typeEl = getSetEl(prefix, i, 'TBType');
+                if (meEl) meEl.addEventListener('change', () => updateSetPairConstraints(prefix, i));
+                if (oppEl) oppEl.addEventListener('change', () => updateSetPairConstraints(prefix, i));
+                if (typeEl) typeEl.addEventListener('change', () => syncTiebreakUI(prefix, i));
+
+                updateSetPairConstraints(prefix, i);
+            }
+        }
+
+        function updateDashboard() {
+            const total = matches.length;
+            const wins = matches.filter(m => m.result === 'win').length;
+            const losses = matches.filter(m => m.result === 'loss').length;
+            const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+            // Actualizar hero stats con animación
+            animateValue('heroMatches', parseInt(document.getElementById('heroMatches').textContent), total, 500);
+            animateValue('heroWins', parseInt(document.getElementById('heroWins').textContent), wins, 500);
+            animateValue('heroLosses', parseInt(document.getElementById('heroLosses').textContent), losses, 500);
+            animateValue('heroWinRate', parseInt(document.getElementById('heroWinRate').textContent), winRate, 500, '%');
+
+            // Calcular estadísticas avanzadas
+            updateAdvancedStats();
+
+            const recent = matches.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+            const list = document.getElementById('recentMatches');
+            list.innerHTML = '';
+
+            if (recent.length === 0) {
+                list.innerHTML = '<p style="text-align:center;color:#999;">No hay partidos registrados</p>';
+                return;
+            }
+
+            recent.forEach((match, index) => {
+                const item = document.createElement('div');
+                item.className = 'match-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+                item.classList.add('animate-in');
+                
+                const date = new Date(match.date + 'T00:00:00').toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                const playerName = match.playerName || 'Manuel Fernandez';
+                const youOnLeft = match.position !== 'visitante';
+                
+                const { setsPlayer, setsOpp } = computeSetsWon(match);
+                
+                const playerWinner = match.result === 'win';
+                const oppWinner = match.result === 'loss';
+
+                const leftName = youOnLeft ? playerName : match.opponent;
+                const rightName = youOnLeft ? match.opponent : playerName;
+                const leftLabel = youOnLeft ? 'Tú' : 'Rival';
+                const rightLabel = youOnLeft ? 'Rival' : 'Tú';
+                const leftSets = youOnLeft ? setsPlayer : setsOpp;
+                const rightSets = youOnLeft ? setsOpp : setsPlayer;
+                const leftWinner = youOnLeft ? playerWinner : oppWinner;
+                const rightWinner = youOnLeft ? oppWinner : playerWinner;
+                const posText = youOnLeft ? 'LOCAL' : 'VISITANTE';
+
+                item.innerHTML = `
+                    <div class="match-player local ${leftWinner ? 'winner' : ''}">
+                        <div class="match-player-name">${leftName}</div>
+                        <div class="match-player-label">${leftLabel}</div>
+                    </div>
+                    <div class="match-center">
+                        <div class="match-vs">VS</div>
+                        <div class="match-result-display">
+                            <div class="match-result-number ${leftWinner ? 'winner' : ''}">${leftSets}</div>
+                            <div class="match-result-separator">-</div>
+                            <div class="match-result-number ${rightWinner ? 'winner' : ''}">${rightSets}</div>
+                        </div>
+                        <div class="match-sets-display">${buildDisplayScoreHtml(match) || 'Pendiente'}</div>
+                        <div class="match-date-display">${date} · ${posText}</div>
+                    </div>
+                    <div class="match-player visitante ${rightWinner ? 'winner' : ''}">
+                        <div class="match-player-name">${rightName}</div>
+                        <div class="match-player-label">${rightLabel}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function animateValue(id, start, end, duration, suffix = '') {
+            const element = document.getElementById(id);
+            if (!element) return;
+            
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current) + suffix;
+            }, 16);
+        }
+
+        function updateAdvancedStats() {
+            const completedMatches = matches.filter(m => m.result === 'win' || m.result === 'loss');
+            
+            // Racha actual
+            const streak = calculateCurrentStreak();
+            document.getElementById('currentStreak').textContent = Math.abs(streak.count);
+            document.getElementById('streakLabel').textContent = streak.count > 0 ? 'Racha de Victorias' : streak.count < 0 ? 'Racha de Derrotas' : 'Sin Racha';
+            const streakProgress = document.getElementById('streakProgress');
+            streakProgress.style.width = `${Math.min(Math.abs(streak.count) * 10, 100)}%`;
+            streakProgress.style.background = streak.count > 0 ? 'linear-gradient(90deg, #4caf50 0%, #66bb6a 100%)' : 'linear-gradient(90deg, #f44336 0%, #ff6b6b 100%)';
+            
+            // Sets por partido
+            let totalSets = 0;
+            completedMatches.forEach(m => {
+                for (let i = 1; i <= 5; i++) {
+                    if (m[`set${i}Me`] && m[`set${i}Opp`]) totalSets++;
+                }
+            });
+            const avgSets = completedMatches.length > 0 ? (totalSets / completedMatches.length).toFixed(1) : '0.0';
+            document.getElementById('avgSetsPerMatch').textContent = avgSets;
+            
+            // Tie-breaks
+            const tbStats = calculateTiebreakStats();
+            document.getElementById('tiebreakWinRate').textContent = tbStats.rate + '%';
+            document.getElementById('tbChange').textContent = `${tbStats.won}/${tbStats.total} ganados`;
+            document.getElementById('tbChange').className = 'mini-change ' + (tbStats.won > tbStats.lost ? 'positive' : 'negative');
+            
+            // Forma reciente
+            updateRecentForm();
+        }
+
+        function updateStatsSection() {
+            // Obtener años únicos de los partidos
+            const yearsSet = new Set();
+            matches.forEach(m => {
+                if (m.date) {
+                    const year = m.date.substring(0, 4);
+                    yearsSet.add(year);
+                }
+            });
+            
+            // SIEMPRE agregar el año actual (aunque no tenga partidos)
+            const currentYear = new Date().getFullYear().toString();
+            yearsSet.add(currentYear);
+            
+            // Ordenar años de más reciente a más antiguo
+            const years = Array.from(yearsSet).sort((a, b) => b - a);
+            
+            const carousel = document.getElementById('cardsCarousel');
+            
+            // Generar las cartas
+            carousel.innerHTML = '';
+            
+            years.forEach((year, index) => {
+                const card = generateYearCard(year, index);
+                carousel.appendChild(card);
+            });
+            
+            // Inicializar drag scroll para el carrusel
+            initCarouselDrag();
+        }
+        
+        function generateYearCard(year, cardIndex) {
+            // Filtrar partidos del año específico (para mostrar stats del año)
+            const yearMatchesOnly = matches.filter(m => m.date && m.date.substring(0, 4) === year);
+            
+            // Estadísticas del año específico (para mostrar en la carta)
+            const yearCompleted = yearMatchesOnly.filter(m => m.result === 'win' || m.result === 'loss');
+            const yearWins = yearMatchesOnly.filter(m => m.result === 'win').length;
+            const yearLosses = yearMatchesOnly.filter(m => m.result === 'loss').length;
+            const yearTotal = yearCompleted.length;
+            const yearWinRate = yearTotal > 0 ? Math.round((yearWins / yearTotal) * 100) : 0;
+            
+            // Calcular sets del año
+            let yearSetsWon = 0;
+            let yearSetsLost = 0;
+            yearCompleted.forEach(m => {
+                const { setsPlayer, setsOpp } = computeSetsWon(m);
+                yearSetsWon += setsPlayer;
+                yearSetsLost += setsOpp;
+            });
+            const yearSetsDiff = yearSetsWon - yearSetsLost;
+            
+            // Calcular clutch stats del año (para mostrar en carta)
+            const tbStats = calculateTiebreakStatsForMatches(yearMatchesOnly);
+            const gpStats = calculateGoldenPointsStatsForMatches(yearMatchesOnly);
+            
+            // Remontadas del año
+            let comebacks = 0;
+            yearCompleted.forEach(m => {
+                if (m.set1Me && m.set1Opp) {
+                    const me1 = parseInt(m.set1Me);
+                    const opp1 = parseInt(m.set1Opp);
+                    if (me1 < opp1 && m.result === 'win') comebacks++;
+                }
+            });
+            
+            // Victorias en 3 sets y 2 sets
+            let longWins = 0, quickWins = 0, localWins = 0;
+            let matches3Sets = 0;
+            yearCompleted.forEach(m => {
+                let setsPlayed = 0;
+                for (let i = 1; i <= 5; i++) {
+                    if (m[`set${i}Me`] && m[`set${i}Opp`]) setsPlayed++;
+                }
+                if (setsPlayed === 3) {
+                    matches3Sets++;
+                    if (m.result === 'win') longWins++;
+                }
+                if (setsPlayed === 2 && m.result === 'win') quickWins++;
+            });
+            localWins = yearMatchesOnly.filter(m => m.position === 'local' && m.result === 'win').length;
+            
+            // Calcular perfil BASADOS EN EL AÑO ESPECÍFICO - Título descriptivo
+            const longWinRate = matches3Sets > 0 ? Math.round((longWins / matches3Sets) * 100) : 0;
+            const comebackRate = yearWins > 0 ? Math.round((comebacks / yearWins) * 100) : 0;
+            const quickWinRate = yearWins > 0 ? Math.round((quickWins / yearWins) * 100) : 0;
+            const profileData = getPlayerProfile(tbStats, gpStats, longWinRate, comebackRate, quickWinRate, yearWinRate, yearTotal);
+            
+            // Gradientes únicos por año para darle personalidad a cada carta
+            // IMPORTANTE: El color depende del AÑO, no de la posición en la lista
+            // Esto asegura que 2024 siempre sea del mismo color, independientemente de si hay 2025 o no
+            const gradients = [
+                'linear-gradient(135deg, #00a8e1 0%, #0091d5 50%, #00a8e1 100%)', // Azul Clean
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', // Púrpura Profundo
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', // Rosa Neón
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', // Turquesa Ciber
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)', // Verde Lima
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)', // Naranja Atardecer
+                'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)', // Lavanda Suave
+                'linear-gradient(135deg, #30cfd0 0%, #330867 100%)', // Deep Sea
+                'linear-gradient(135deg, #c471f5 0%, #fa71cd 100%)'  // Pinky
+            ];
+            
+            // Usar el año como semilla para el color (consistente siempre)
+            const yearNum = parseInt(year) || 0;
+            // Para que 2025 tenga buen color, ajustamos con un offset fijo si es necesario
+            const colorIndex = Math.abs(yearNum) % gradients.length;
+            const gradient = gradients[colorIndex];
+            
+            // Crear el contenedor de la carta
+            const container = document.createElement('div');
+            container.className = 'player-card-container';
+            container.onclick = function() { flipCardYear(this); };
+            
+            container.innerHTML = `
+                <div class="card-flip-wrapper">
+                    <!-- Parte frontal -->
+                    <div class="player-card" style="background: ${gradient};">
+                        <div class="card-header">
+                            <div class="card-year-badge">${year}</div>
+                            
+                            <div class="player-info">
+                                <div class="player-avatar">MF</div>
+                                <div class="player-details">
+                                    <h1>MANUEL FERNANDEZ</h1>
+                                    <div class="player-meta">
+                                        <span class="meta-badge">ESP</span>
+                                        <span class="meta-badge">Temporada ${year}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="stat-section">
+                                <div class="section-title">📊 STATS ${year}</div>
+                                <div class="stats-grid">
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">VIC</div>
+                                        <div class="stat-value-mini">${yearWins}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">DER</div>
+                                        <div class="stat-value-mini">${yearLosses}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">WIN%</div>
+                                        <div class="stat-value-mini">${yearWinRate}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">SETS+</div>
+                                        <div class="stat-value-mini">${yearSetsWon}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">SETS-</div>
+                                        <div class="stat-value-mini">${yearSetsLost}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">DIF</div>
+                                        <div class="stat-value-mini">${yearSetsDiff >= 0 ? '+' + yearSetsDiff : yearSetsDiff}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="clutch-zone">
+                                <div class="clutch-title">⚡ CLUTCH</div>
+                                <div class="clutch-stats-grid">
+                                    <div class="clutch-stat">
+                                        <div class="clutch-stat-label">T-B</div>
+                                        <div class="clutch-stat-value">${tbStats.won}</div>
+                                        <div class="clutch-stat-sub">/${tbStats.total}</div>
+                                    </div>
+                                    <div class="clutch-stat">
+                                        <div class="clutch-stat-label">G-P</div>
+                                        <div class="clutch-stat-value">${gpStats.won}</div>
+                                        <div class="clutch-stat-sub">/${gpStats.total}</div>
+                                    </div>
+                                    <div class="clutch-stat">
+                                        <div class="clutch-stat-label">REM</div>
+                                        <div class="clutch-stat-value">${comebacks}</div>
+                                        <div class="clutch-stat-sub">Remontadas</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-section">
+                                <div class="section-title">💪 MENTAL</div>
+                                <div class="stats-grid">
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">3SET</div>
+                                        <div class="stat-value-mini">${longWins}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">2SET</div>
+                                        <div class="stat-value-mini">${quickWins}</div>
+                                    </div>
+                                    <div class="stat-box-mini">
+                                        <div class="stat-label-mini">LOC</div>
+                                        <div class="stat-value-mini">${localWins}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-section">
+                                <div class="section-title">${profileData.emoji} ${profileData.title}</div>
+                                <div class="profile-badges">${profileData.badge}</div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="card-serial">CARD #${String(cardIndex + 1).padStart(3, '0')} • ${year} • LIGA VILLANUEVA</div>
+                        </div>
+                    </div>
+
+                    <!-- Parte trasera -->
+                    <div class="card-back">
+                        <div class="card-back-header">
+                            <h2>📊 ${year}</h2>
+                        </div>
+                        <div class="card-back-content">
+                            ${generateBackStats(yearMatchesOnly, yearCompleted)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return container;
+        }
+        
+        function generateBackStats(yearMatches, completedMatches) {
+            // Sets ganados/perdidos
+            let setsWon = 0, setsLost = 0;
+            completedMatches.forEach(m => {
+                const { setsPlayer, setsOpp } = computeSetsWon(m);
+                setsWon += setsPlayer;
+                setsLost += setsOpp;
+            });
+            const maxSets = Math.max(setsWon, setsLost, 1);
+            const setsWonPct = (setsWon / maxSets) * 100;
+            const setsLostPct = (setsLost / maxSets) * 100;
+            
+            // Win rate por duración
+            let wins2Set = 0, total2Set = 0, wins3Set = 0, total3Set = 0;
+            completedMatches.forEach(m => {
+                let setsPlayed = 0;
+                for (let i = 1; i <= 5; i++) {
+                    if (m[`set${i}Me`] && m[`set${i}Opp`]) setsPlayed++;
+                }
+                if (setsPlayed === 2) { total2Set++; if (m.result === 'win') wins2Set++; }
+                if (setsPlayed === 3) { total3Set++; if (m.result === 'win') wins3Set++; }
+            });
+            const wr2Set = total2Set > 0 ? Math.round((wins2Set / total2Set) * 100) : 0;
+            const wr3Set = total3Set > 0 ? Math.round((wins3Set / total3Set) * 100) : 0;
+            
+            // Clutch
+            const tbStats = calculateTiebreakStatsForMatches(yearMatches);
+            const gpStats = calculateGoldenPointsStatsForMatches(yearMatches);
+            
+            // Local vs Visitante
+            const localMatches = completedMatches.filter(m => m.position === 'local');
+            const localWins = localMatches.filter(m => m.result === 'win').length;
+            const localWR = localMatches.length > 0 ? Math.round((localWins / localMatches.length) * 100) : 0;
+            
+            const awayMatches = completedMatches.filter(m => m.position === 'visitante');
+            const awayWins = awayMatches.filter(m => m.result === 'win').length;
+            const awayWR = awayMatches.length > 0 ? Math.round((awayWins / awayMatches.length) * 100) : 0;
+            
+            // Racha del año
+            const yearSorted = [...completedMatches].sort((a, b) => new Date(b.date) - new Date(a.date));
+            let streakCount = 0, streakType = '';
+            if (yearSorted.length > 0) {
+                streakType = yearSorted[0].result;
+                for (const m of yearSorted) {
+                    if (m.result === streakType) streakCount++;
+                    else break;
+                }
+            }
+            const streakText = streakCount > 0 ? 
+                (streakType === 'win' ? `🔥 ${streakCount}V` : `❄️ ${streakCount}D`) : 
+                'Sin datos';
+            
+            return `
+                <div class="chart-section">
+                    <div class="chart-title">🎯 SETS</div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Ganados</span><span>${setsWon}</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${setsWonPct}%"></div></div>
+                    </div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Perdidos</span><span>${setsLost}</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${setsLostPct}%; background: linear-gradient(90deg, #f44336, #ff6b6b);"></div></div>
+                    </div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">⏱️ DURACIÓN</div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>2 Sets</span><span>${wr2Set}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${wr2Set}%; background: linear-gradient(90deg, #4caf50, #8bc34a);"></div></div>
+                    </div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>3 Sets</span><span>${wr3Set}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${wr3Set}%; background: linear-gradient(90deg, #ff9800, #ffc107);"></div></div>
+                    </div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">⚡ CLUTCH</div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Tie-breaks</span><span>${tbStats.rate}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${tbStats.rate}%; background: linear-gradient(90deg, #ffd700, #ffed4e);"></div></div>
+                    </div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Golden P.</span><span>${gpStats.rate}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${gpStats.rate}%; background: linear-gradient(90deg, #ffd700, #ffed4e);"></div></div>
+                    </div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">🏠 LOCAL/VISIT</div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Local</span><span>${localWR}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${localWR}%;"></div></div>
+                    </div>
+                    <div class="stat-bar-row">
+                        <div class="stat-bar-label"><span>Visitante</span><span>${awayWR}%</span></div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: ${awayWR}%;"></div></div>
+                    </div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">🔥 RACHA</div>
+                    <div class="streak-display"><span>${streakText}</span></div>
+                </div>
+            `;
+        }
+        
+        function getPlayerProfile(tbStats, gpStats, longWinRate, comebackRate, quickWinRate, yearWinRate, yearTotal) {
+            // Calcular puntuaciones para cada perfil
+            const profiles = [];
+            
+            // CLUTCH - Domina momentos de presión (TB y GP)
+            const clutchScore = (tbStats.rate + gpStats.rate) / 2;
+            if (clutchScore >= 55) {
+                profiles.push({
+                    type: 'clutch',
+                    score: clutchScore,
+                    emoji: '⚡',
+                    title: 'CLUTCH PLAYER',
+                    badge: '<div class="profile-badge clutch">⚡ CLUTCH</div>'
+                });
+            }
+            
+            // FIGHTER - Gana partidos largos
+            if (longWinRate >= 55) {
+                profiles.push({
+                    type: 'fighter',
+                    score: longWinRate,
+                    emoji: '💪',
+                    title: 'THE FIGHTER',
+                    badge: '<div class="profile-badge fighter">💪 FIGHTER</div>'
+                });
+            }
+            
+            // CLOSER - Cierra rápido los partidos
+            if (quickWinRate >= 55) {
+                profiles.push({
+                    type: 'closer',
+                    score: quickWinRate,
+                    emoji: '🚀',
+                    title: 'QUICK CLOSER',
+                    badge: '<div class="profile-badge closer">🚀 CLOSER</div>'
+                });
+            }
+            
+            // COMEBACK KING - Remonta
+            if (comebackRate >= 35) {
+                profiles.push({
+                    type: 'king',
+                    score: comebackRate + 20, // Bonus por ser difícil
+                    emoji: '👑',
+                    title: 'COMEBACK KING',
+                    badge: '<div class="profile-badge" style="background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);">👑 KING</div>'
+                });
+            }
+            
+            // WINNER - Alto porcentaje de victorias
+            if (yearWinRate >= 70 && yearTotal >= 5) {
+                profiles.push({
+                    type: 'winner',
+                    score: yearWinRate,
+                    emoji: '🏆',
+                    title: 'THE WINNER',
+                    badge: '<div class="profile-badge" style="background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);">🏆 WINNER</div>'
+                });
+            }
+            
+            // WARRIOR - Juega muchos partidos con buen rendimiento
+            if (yearTotal >= 15 && yearWinRate >= 50) {
+                profiles.push({
+                    type: 'warrior',
+                    score: yearTotal + yearWinRate / 2,
+                    emoji: '⚔️',
+                    title: 'COURT WARRIOR',
+                    badge: '<div class="profile-badge" style="background: linear-gradient(135deg, #8b0000 0%, #dc143c 100%);">⚔️ WARRIOR</div>'
+                });
+            }
+            
+            // Ordenar por puntuación y elegir el mejor perfil
+            profiles.sort((a, b) => b.score - a.score);
+            
+            if (profiles.length > 0) {
+                const mainProfile = profiles[0];
+                // Si hay más de un perfil, añadir badges secundarios
+                let allBadges = profiles.map(p => p.badge).join('');
+                return {
+                    emoji: mainProfile.emoji,
+                    title: mainProfile.title,
+                    badge: allBadges
+                };
+            }
+            
+            // Perfil por defecto basado en winrate
+            if (yearWinRate >= 50) {
+                return {
+                    emoji: '🎾',
+                    title: 'RISING STAR',
+                    badge: '<div class="profile-badge" style="background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);">🌟 RISING</div>'
+                };
+            }
+            
+            return {
+                emoji: '🎯',
+                title: 'TRAINING MODE',
+                badge: '<div class="profile-badge" style="background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%);">🎾 PLAYER</div>'
+            };
+        }
+        
+        function flipCardYear(container) {
+            const wrapper = container.querySelector('.card-flip-wrapper');
+            wrapper.classList.toggle('flipped');
+        }
+        
+        function initCarouselDrag() {
+            const carousel = document.getElementById('cardsCarousel');
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+            
+            carousel.addEventListener('mousedown', (e) => {
+                isDown = true;
+                carousel.style.cursor = 'grabbing';
+                startX = e.pageX - carousel.offsetLeft;
+                scrollLeft = carousel.scrollLeft;
+            });
+            
+            carousel.addEventListener('mouseleave', () => {
+                isDown = false;
+                carousel.style.cursor = 'grab';
+            });
+            
+            carousel.addEventListener('mouseup', () => {
+                isDown = false;
+                carousel.style.cursor = 'grab';
+            });
+            
+            carousel.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - carousel.offsetLeft;
+                const walk = (x - startX) * 2;
+                carousel.scrollLeft = scrollLeft - walk;
+            });
+        }
+        
+        function calculatePlayerRatingForMatches(winRate, completedMatches) {
+            if (completedMatches.length === 0) return 50;
+            
+            let rating = 0;
+            rating += Math.round((winRate / 100) * 40);
+            
+            let setsWon = 0, setsLost = 0;
+            completedMatches.forEach(m => {
+                const { setsPlayer, setsOpp } = computeSetsWon(m);
+                setsWon += setsPlayer;
+                setsLost += setsOpp;
+            });
+            const totalSets = setsWon + setsLost;
+            const setRatio = totalSets > 0 ? setsWon / totalSets : 0.5;
+            rating += Math.round(setRatio * 25);
+            
+            const tbStats = calculateTiebreakStatsForMatches(completedMatches);
+            const gpStats = calculateGoldenPointsStatsForMatches(completedMatches);
+            const clutchTotal = tbStats.total + gpStats.total;
+            const clutchWon = tbStats.won + gpStats.won;
+            const clutchRate = clutchTotal > 0 ? clutchWon / clutchTotal : 0.5;
+            rating += Math.round(clutchRate * 20);
+            
+            const experience = Math.min(completedMatches.length, 50);
+            rating += Math.round((experience / 50) * 15);
+            
+            return Math.max(1, Math.min(100, rating));
+        }
+        
+        function calculateTiebreakStatsForMatches(matchList) {
+            let totalTB = 0, wonTB = 0;
+            matchList.forEach(match => {
+                for (let i = 1; i <= 5; i++) {
+                    const me = match[`set${i}Me`];
+                    const opp = match[`set${i}Opp`];
+                    if ((me === '7' && opp === '6') || (me === '6' && opp === '7')) {
+                        totalTB++;
+                        if (parseInt(me) > parseInt(opp)) wonTB++;
+                    }
+                }
+            });
+            return {
+                total: totalTB,
+                won: wonTB,
+                lost: totalTB - wonTB,
+                rate: totalTB > 0 ? Math.round((wonTB / totalTB) * 100) : 0
+            };
+        }
+        
+        function calculateGoldenPointsStatsForMatches(matchList) {
+            let total = 0, won = 0;
+            matchList.forEach(match => {
+                for (let i = 1; i <= 5; i++) {
+                    const gpWinner = match[`gp${i}Winner`];
+                    if (gpWinner && gpWinner !== '') {
+                        total++;
+                        if (gpWinner === 'me') won++;
+                    }
+                }
+            });
+            return {
+                total: total,
+                won: won,
+                lost: total - won,
+                rate: total > 0 ? Math.round((won / total) * 100) : 0
+            };
+        }
+
+        function calculatePlayerRating(winRate, completedMatches) {
+            if (completedMatches.length === 0) return 50;
+            
+            let rating = 0;
+            
+            // Win rate contribuye 40 puntos (0-40)
+            rating += Math.round((winRate / 100) * 40);
+            
+            // Sets ganados vs perdidos contribuye 25 puntos (0-25)
+            let setsWon = 0;
+            let setsLost = 0;
+            completedMatches.forEach(m => {
+                const { setsPlayer, setsOpp } = computeSetsWon(m);
+                setsWon += setsPlayer;
+                setsLost += setsOpp;
+            });
+            const totalSets = setsWon + setsLost;
+            const setRatio = totalSets > 0 ? setsWon / totalSets : 0.5;
+            rating += Math.round(setRatio * 25);
+            
+            // Clutch performance (TB + GP) contribuye 20 puntos (0-20)
+            const tbStats = calculateTiebreakStats();
+            const gpStats = calculateGoldenPointsStats();
+            const clutchTotal = tbStats.total + gpStats.total;
+            const clutchWon = tbStats.won + gpStats.won;
+            const clutchRate = clutchTotal > 0 ? clutchWon / clutchTotal : 0.5;
+            rating += Math.round(clutchRate * 20);
+            
+            // Experiencia (partidos jugados) contribuye 15 puntos (0-15)
+            const experience = Math.min(completedMatches.length, 50);
+            rating += Math.round((experience / 50) * 15);
+            
+            // Ajustar al rango 1-100
+            rating = Math.max(1, Math.min(100, rating));
+            
+            // Si no tiene partidos, rating base es 50
+            if (rating === 0) rating = 50;
+            
+            return rating;
+        }
+
+        function calculateGoldenPointsStats() {
+            let total = 0;
+            let won = 0;
+            
+            matches.forEach(match => {
+                for (let i = 1; i <= 5; i++) {
+                    const gpWinner = match[`gp${i}Winner`];
+                    if (gpWinner && gpWinner !== '') {
+                        total++;
+                        if (gpWinner === 'me') won++;
+                    }
+                }
+            });
+            
+            return {
+                total: total,
+                won: won,
+                lost: total - won,
+                rate: total > 0 ? Math.round((won / total) * 100) : 0
+            };
+        }
+
+        function calculateCurrentStreak() {
+            const completed = matches
+                .filter(m => m.result === 'win' || m.result === 'loss')
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (completed.length === 0) return { count: 0, type: null };
+            
+            const latestResult = completed[0].result;
+            let count = 0;
+            
+            for (const match of completed) {
+                if (match.result === latestResult) {
+                    count++;
+                } else {
+                    break;
+                }
+            }
+            
+            return {
+                count: latestResult === 'win' ? count : -count,
+                type: latestResult
+            };
+        }
+
+        function calculateTiebreakStats() {
+            let totalTB = 0;
+            let wonTB = 0;
+            
+            matches.forEach(match => {
+                for (let i = 1; i <= 5; i++) {
+                    const me = match[`set${i}Me`];
+                    const opp = match[`set${i}Opp`];
+                    if ((me === '7' && opp === '6') || (me === '6' && opp === '7')) {
+                        totalTB++;
+                        if (parseInt(me) > parseInt(opp)) wonTB++;
+                    }
+                }
+            });
+            
+            return {
+                total: totalTB,
+                won: wonTB,
+                lost: totalTB - wonTB,
+                rate: totalTB > 0 ? Math.round((wonTB / totalTB) * 100) : 0
+            };
+        }
+
+        function updateRecentForm() {
+            const formContainer = document.getElementById('recentForm');
+            const streakBadgeContainer = document.getElementById('streakBadge');
+            const recentMatches = matches
+                .filter(m => m.result === 'win' || m.result === 'loss')
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 10);
+            
+            formContainer.innerHTML = '';
+            
+            if (recentMatches.length === 0) {
+                formContainer.innerHTML = '<p style="color:#999;font-size:12px;">No hay partidos completados</p>';
+                streakBadgeContainer.innerHTML = '';
+                return;
+            }
+            
+            recentMatches.reverse().forEach((match, index) => {
+                const badge = document.createElement('div');
+                badge.className = `form-badge ${match.result}`;
+                badge.textContent = match.result === 'win' ? 'V' : 'D';
+                badge.style.animationDelay = `${index * 0.05}s`;
+                badge.classList.add('scale-in');
+                badge.title = `${match.opponent} - ${new Date(match.date + 'T00:00:00').toLocaleDateString('es-ES')}`;
+                formContainer.appendChild(badge);
+            });
+            
+            // Mostrar badge de racha
+            const streak = calculateCurrentStreak();
+            if (Math.abs(streak.count) >= 2) {
+                const badge = document.createElement('div');
+                badge.className = `streak-badge ${streak.count > 0 ? 'winning' : ''}`;
+                badge.textContent = `Racha de ${Math.abs(streak.count)} ${streak.count > 0 ? 'victorias' : 'derrotas'}`;
+                badge.classList.add('scale-in');
+                streakBadgeContainer.innerHTML = '';
+                streakBadgeContainer.appendChild(badge);
+            } else {
+                streakBadgeContainer.innerHTML = '';
+            }
+        }
+
+        function updateCharts() {
+            const wins = matches.filter(m => m.result === 'win').length;
+            const losses = matches.filter(m => m.result === 'loss').length;
+
+            const ctx1 = document.getElementById('winLossChart').getContext('2d');
+            if (winLossChart) winLossChart.destroy();
+            winLossChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Victorias', 'Derrotas'],
+                    datasets: [{
+                        data: [wins, losses],
+                        backgroundColor: ['#4caf50', '#f44336'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = wins + losses;
+                                    const percentage = total > 0 ? Math.round((context.parsed / total) * 100) : 0;
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            const monthlyData = {};
+            matches.forEach(m => {
+                if (m.result) {
+                    const month = m.date.substring(0, 7);
+                    if (!monthlyData[month]) monthlyData[month] = { wins: 0, losses: 0 };
+                    if (m.result === 'win') monthlyData[month].wins++;
+                    else monthlyData[month].losses++;
+                }
+            });
+
+            const months = Object.keys(monthlyData).sort();
+            const winsData = months.map(m => monthlyData[m].wins);
+            const lossesData = months.map(m => monthlyData[m].losses);
+
+            const ctx2 = document.getElementById('monthlyChart').getContext('2d');
+            if (monthlyChart) monthlyChart.destroy();
+            monthlyChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: months.map(m => {
+                        const d = new Date(m + '-01');
+                        return d.toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
+                    }),
+                    datasets: [
+                        {
+                            label: 'Victorias',
+                            data: winsData,
+                            backgroundColor: '#4caf50',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Derrotas',
+                            data: lossesData,
+                            backgroundColor: '#f44336',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true },
+                        x: { grid: { display: false } }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            // Nuevo gráfico: Sets por marcador
+            updateSetsByScoreChart();
+        }
+
+        function updateSetsByScoreChart() {
+            const setScores = {
+                '6-0': 0, '6-1': 0, '6-2': 0, '6-3': 0, '6-4': 0,
+                '7-5': 0, '7-6': 0, '0-6': 0, '1-6': 0, '2-6': 0,
+                '3-6': 0, '4-6': 0, '5-7': 0, '6-7': 0
+            };
+
+            matches.forEach(match => {
+                for (let i = 1; i <= 5; i++) {
+                    const me = match[`set${i}Me`];
+                    const opp = match[`set${i}Opp`];
+                    if (me && opp && me !== '' && opp !== '') {
+                        const score = `${me}-${opp}`;
+                        if (setScores.hasOwnProperty(score)) {
+                            setScores[score]++;
+                        }
+                    }
+                }
+            });
+
+            const ctx = document.getElementById('setsByScoreChart').getContext('2d');
+            if (setsByScoreChart) setsByScoreChart.destroy();
+            
+            const labels = Object.keys(setScores);
+            const data = Object.values(setScores);
+            const colors = labels.map(label => {
+                const [me, opp] = label.split('-').map(Number);
+                return me > opp ? '#4caf50' : '#f44336';
+            });
+
+            setsByScoreChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Sets',
+                        data: data,
+                        backgroundColor: colors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        },
+                        x: { 
+                            grid: { display: false }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            
+            document.getElementById('currentMonth').textContent = 
+                currentMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).toUpperCase();
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1;
+            
+            // Obtener el día actual
+            const today = new Date();
+            const todayYear = today.getFullYear();
+            const todayMonth = today.getMonth();
+            const todayDay = today.getDate();
+
+            for (let i = 0; i < adjustedFirstDay; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day other-month';
+                grid.appendChild(day);
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day';
+                day.textContent = i;
+
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                
+                // Marcar el día actual
+                if (year === todayYear && month === todayMonth && i === todayDay) {
+                    day.classList.add('today');
+                }
+                
+                const matchesOnDay = matches.filter(m => m.date === dateStr);
+                
+                if (matchesOnDay.length > 0) {
+                    day.classList.add('has-match');
+                    
+                    if (matchesOnDay.length > 1) {
+                        day.classList.add('multiple-matches');
+                    }
+                    
+                    // Determinar el color según el primer partido (o mezcla de resultados)
+                    const hasWin = matchesOnDay.some(m => m.result === 'win');
+                    const hasLoss = matchesOnDay.some(m => m.result === 'loss');
+                    const hasPending = matchesOnDay.some(m => !m.result || m.result === '');
+                    
+                    if (matchesOnDay.length === 1) {
+                        if (matchesOnDay[0].result === 'win') day.classList.add('win');
+                        else if (matchesOnDay[0].result === 'loss') day.classList.add('loss');
+                        else day.classList.add('pending');
+                    } else {
+                        // Si hay múltiples, dar prioridad a victoria > derrota > pendiente
+                        if (hasWin) day.classList.add('win');
+                        else if (hasLoss) day.classList.add('loss');
+                        else day.classList.add('pending');
+                    }
+                    
+                    const tooltipLines = matchesOnDay.map(match => {
+                        const playerName = match.playerName || 'Manuel Fernandez';
+                        const matchup = match.position === 'visitante' 
+                            ? `${match.opponent} vs ${playerName}`
+                            : `${playerName} vs ${match.opponent}`;
+                        const resultIcon = match.result === 'win' ? '✓' : match.result === 'loss' ? '✗' : '⏱';
+                        return `${resultIcon} ${matchup}`;
+                    });
+                    day.title = tooltipLines.join('\n');
+                }
+                
+                day.onclick = () => handleDayClick(dateStr);
+                grid.appendChild(day);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + delta, 1);
+            renderCalendar();
+        }
+
+        function renderMatches() {
+            const list = document.getElementById('matchesList');
+            list.innerHTML = '';
+
+            if (matches.length === 0) {
+                list.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">No hay partidos registrados</p>';
+                return;
+            }
+
+            const sortedMatches = [...matches].sort((a, b) => new Date(b.date) - new Date(a.date));
+            sortedMatches.forEach(match => {
+                const item = document.createElement('div');
+                item.className = 'match-item';
+                item.style.position = 'relative';
+                item.style.cursor = 'pointer';
+                
+                const date = new Date(match.date + 'T00:00:00').toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                const playerName = match.playerName || 'Manuel Fernandez';
+                const youOnLeft = match.position !== 'visitante';
+                
+                const { setsPlayer, setsOpp } = computeSetsWon(match);
+                
+                const playerWinner = match.result === 'win';
+                const oppWinner = match.result === 'loss';
+
+                const leftName = youOnLeft ? playerName : match.opponent;
+                const rightName = youOnLeft ? match.opponent : playerName;
+                const leftLabel = youOnLeft ? 'Tú' : 'Rival';
+                const rightLabel = youOnLeft ? 'Rival' : 'Tú';
+                const leftSets = youOnLeft ? setsPlayer : setsOpp;
+                const rightSets = youOnLeft ? setsOpp : setsPlayer;
+                const leftWinner = youOnLeft ? playerWinner : oppWinner;
+                const rightWinner = youOnLeft ? oppWinner : playerWinner;
+                const posText = youOnLeft ? 'LOCAL' : 'VISITANTE';
+
+                item.innerHTML = `
+                    <div class="match-player local ${leftWinner ? 'winner' : ''}">
+                        <div class="match-player-name">${leftName}</div>
+                        <div class="match-player-label">${leftLabel}</div>
+                    </div>
+                    <div class="match-center">
+                        <div class="match-vs">VS</div>
+                        <div class="match-result-display">
+                            <div class="match-result-number ${leftWinner ? 'winner' : ''}">${leftSets}</div>
+                            <div class="match-result-separator">-</div>
+                            <div class="match-result-number ${rightWinner ? 'winner' : ''}">${rightSets}</div>
+                        </div>
+                        <div class="match-sets-display">${buildDisplayScoreHtml(match) || 'Pendiente'}</div>
+                        <div class="match-date-display">${date} · ${posText}</div>
+                    </div>
+                    <div class="match-player visitante ${rightWinner ? 'winner' : ''}">
+                        <div class="match-player-name">${rightName}</div>
+                        <div class="match-player-label">${rightLabel}</div>
+                    </div>
+                    <div class="match-actions-h2h">
+                        <button class="btn-h2h edit" onclick="event.stopPropagation(); editMatch('${match.id}')">Editar</button>
+                        <button class="btn-h2h delete" onclick="event.stopPropagation(); deleteMatch('${match.id}')">Eliminar</button>
+                    </div>
+                `;
+
+                item.onclick = () => editMatch(match.id);
+                list.appendChild(item);
+            });
+        }
+
+        document.getElementById('matchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const match = {
+                id: Date.now().toString(),
+                date: document.getElementById('matchDate').value,
+                playerName: document.getElementById('playerName').value,
+                opponent: document.getElementById('opponent').value,
+                position: document.getElementById('position').value,
+                result: document.getElementById('result').value,
+                set1Me: document.getElementById('set1Me').value,
+                set1Opp: document.getElementById('set1Opp').value,
+                set2Me: document.getElementById('set2Me').value,
+                set2Opp: document.getElementById('set2Opp').value,
+                set3Me: document.getElementById('set3Me').value,
+                set3Opp: document.getElementById('set3Opp').value,
+                set4Me: document.getElementById('set4Me').value,
+                set4Opp: document.getElementById('set4Opp').value,
+                set5Me: document.getElementById('set5Me').value,
+                set5Opp: document.getElementById('set5Opp').value
+            };
+
+            for (let i = 1; i <= 5; i++) {
+                const meVal = match[`set${i}Me`];
+                const oppVal = match[`set${i}Opp`];
+                const isTBSet = (meVal === '7' && oppVal === '6') || (meVal === '6' && oppVal === '7');
+                match[`tb${i}Type`] = isTBSet ? (document.getElementById(`set${i}TBType`)?.value || 'tb') : '';
+                match[`tb${i}Me`] = isTBSet ? (document.getElementById(`set${i}TBMe`)?.value || '') : '';
+                match[`tb${i}Opp`] = isTBSet ? (document.getElementById(`set${i}TBOpp`)?.value || '') : '';
+                match[`gp${i}Winner`] = (isTBSet && match[`tb${i}Type`] === 'golden') ? (document.getElementById(`set${i}GPWinner`)?.value || '') : '';
+            }
+
+            match.score = buildScoreFromMatch(match);
+
+            if (!validatePendingHasNoSets(match)) {
+                showToast('Si el partido está en Pendiente, no puedes introducir el marcador');
+                return;
+            }
+
+            const scoreValidation = validateMatchScore(match);
+            if (!scoreValidation.ok) {
+                showToast(scoreValidation.message);
+                return;
+            }
+
+            matches.push(match);
+            saveMatches();
+            this.reset();
+            showToast('✅ Partido guardado exitosamente');
+            showSection('dashboard');
+        });
+
+        function editMatch(id) {
+            const match = matches.find(m => m.id === id);
+            if (!match) return;
+
+            document.getElementById('editId').value = match.id;
+            document.getElementById('editDate').value = match.date;
+            document.getElementById('editPlayerName').value = match.playerName || 'Manuel Fernandez';
+            document.getElementById('editOpponent').value = match.opponent;
+            document.getElementById('editPosition').value = match.position || 'local';
+            document.getElementById('editResult').value = match.result;
+            document.getElementById('editSet1Me').value = match.set1Me || '';
+            document.getElementById('editSet1Opp').value = match.set1Opp || '';
+            document.getElementById('editSet2Me').value = match.set2Me || '';
+            document.getElementById('editSet2Opp').value = match.set2Opp || '';
+            document.getElementById('editSet3Me').value = match.set3Me || '';
+            document.getElementById('editSet3Opp').value = match.set3Opp || '';
+            document.getElementById('editSet4Me').value = match.set4Me || '';
+            document.getElementById('editSet4Opp').value = match.set4Opp || '';
+            document.getElementById('editSet5Me').value = match.set5Me || '';
+            document.getElementById('editSet5Opp').value = match.set5Opp || '';
+
+            for (let i = 1; i <= 5; i++) {
+                const typeEl = document.getElementById(`editSet${i}TBType`);
+                const tbMeEl = document.getElementById(`editSet${i}TBMe`);
+                const tbOppEl = document.getElementById(`editSet${i}TBOpp`);
+                    const gpWinnerEl = document.getElementById(`editSet${i}GPWinner`);
+                if (typeEl) typeEl.value = match[`tb${i}Type`] || 'tb';
+                if (tbMeEl) tbMeEl.value = match[`tb${i}Me`] || '';
+                if (tbOppEl) tbOppEl.value = match[`tb${i}Opp`] || '';
+                    if (gpWinnerEl) gpWinnerEl.value = match[`gp${i}Winner`] || '';
+                updateSetPairConstraints('edit', i);
+            }
+
+            document.getElementById('editModal').classList.add('active');
+
+            // Si está pendiente, bloquear marcador
+            setSetInputsEnabled('edit', match.result !== '');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Cerrar la ventana de editar al pinchar fuera del contenido
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'editModal') closeEditModal();
+        });
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('editId').value;
+            const index = matches.findIndex(m => m.id === id);
+            
+            if (index !== -1) {
+                matches[index] = {
+                    id: id,
+                    date: document.getElementById('editDate').value,
+                    playerName: document.getElementById('editPlayerName').value,
+                    opponent: document.getElementById('editOpponent').value,
+                    position: document.getElementById('editPosition').value,
+                    result: document.getElementById('editResult').value,
+                    set1Me: document.getElementById('editSet1Me').value,
+                    set1Opp: document.getElementById('editSet1Opp').value,
+                    set2Me: document.getElementById('editSet2Me').value,
+                    set2Opp: document.getElementById('editSet2Opp').value,
+                    set3Me: document.getElementById('editSet3Me').value,
+                    set3Opp: document.getElementById('editSet3Opp').value,
+                    set4Me: document.getElementById('editSet4Me').value,
+                    set4Opp: document.getElementById('editSet4Opp').value,
+                    set5Me: document.getElementById('editSet5Me').value,
+                    set5Opp: document.getElementById('editSet5Opp').value
+                };
+
+                for (let i = 1; i <= 5; i++) {
+                    const meVal = matches[index][`set${i}Me`];
+                    const oppVal = matches[index][`set${i}Opp`];
+                    const isTBSet = (meVal === '7' && oppVal === '6') || (meVal === '6' && oppVal === '7');
+                    matches[index][`tb${i}Type`] = isTBSet ? (document.getElementById(`editSet${i}TBType`)?.value || 'tb') : '';
+                    matches[index][`tb${i}Me`] = isTBSet ? (document.getElementById(`editSet${i}TBMe`)?.value || '') : '';
+                    matches[index][`tb${i}Opp`] = isTBSet ? (document.getElementById(`editSet${i}TBOpp`)?.value || '') : '';
+                    matches[index][`gp${i}Winner`] = (isTBSet && matches[index][`tb${i}Type`] === 'golden') ? (document.getElementById(`editSet${i}GPWinner`)?.value || '') : '';
+                }
+
+                matches[index].score = buildScoreFromMatch(matches[index]);
+
+                if (!validatePendingHasNoSets(matches[index])) {
+                    showToast('Si el partido está en Pendiente, no puedes introducir el marcador');
+                    return;
+                }
+
+                const scoreValidation = validateMatchScore(matches[index]);
+                if (!scoreValidation.ok) {
+                    showToast(scoreValidation.message);
+                    return;
+                }
+
+                saveMatches();
+                closeEditModal();
+                renderMatches();
+                updateDashboard();
+                updateCharts();
+                showToast('✅ Partido actualizado exitosamente');
+            }
+        });
+
+        function deleteMatch(id) {
+            openConfirmModal('¿Estás seguro de eliminar este partido?', () => {
+                matches = matches.filter(m => m.id !== id);
+                saveMatches();
+                renderMatches();
+                updateDashboard();
+                updateCharts();
+                showToast('🗑️ Partido eliminado');
+            });
+        }
+
+        loadMatches();
+        document.getElementById('matchDate').valueAsDate = new Date();
+
+        // Estado inicial del formulario crear: si está pendiente, bloquear marcador
+        setSetInputsEnabled('', document.getElementById('result').value !== '');
+
+        // Inicializar desplegables de marcador y lógica de tenis
+        initScoreDropdownsFor('');
+        initScoreDropdownsFor('edit');
+
+        const savedSection = localStorage.getItem('tennisLastSection') || 'dashboard';
+        const initialSection = document.getElementById(savedSection) ? savedSection : 'dashboard';
+        const initialBtn = document.querySelector(`.nav button[data-section="${initialSection}"]`);
+        showSection(initialSection, initialBtn);
+    </script>
+</body>
+</html>
